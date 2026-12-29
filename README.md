@@ -12,10 +12,21 @@
 - `scripts/build_bars.py`：生成元数据表与分钟 K 线 Parquet。
 - `scripts/run_exit_smoke.py`：用极简裸 K 基准信号跑通机械出场引擎并输出对比报告。
 
-## 常用命令（使用 `fat_finger_error/venv`）
+## 环境搭建（Python 3.13）
+
+在项目根目录执行（macOS / Linux）：
 
 ```bash
-PY=/Users/zhangchunfu/my/mac/python/fat_finger_error/venv/bin/python
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+在新电脑上聚合数据或运行回测前，请将 `src/paths.py` 中的 `RAW_DATA_ROOT` 和 `OUTPUT_DATA_DIR` 改为本机的原始行情目录和聚合数据目录。仓库不含行情数据。
+
+## 常用命令
+
+```bash
+PY=.venv/bin/python
 
 # 1. 运行单元测试
 $PY -m pytest tests/ -v
