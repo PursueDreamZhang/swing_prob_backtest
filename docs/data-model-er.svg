@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="720" viewBox="0 0 1240 720">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace; }
+      .title { font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 13px; font-weight: 400; fill: #475569; }
+      .tbl-name { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .tbl-sub { font-size: 10.5px; font-weight: 500; fill: #E2E8F0; }
+      .col-name { font-size: 12px; font-weight: 600; fill: #0F172A; }
+      .col-type { font-size: 11px; font-weight: 400; fill: #64748B; }
+      .tag-text { font-size: 9.5px; font-weight: 700; }
+      .rel-label { font-size: 10.5px; font-weight: 600; fill: #334155; }
+      .card-num { font-size: 10.5px; font-weight: 700; fill: #0369A1; }
+      .legend-text { font-size: 11px; font-weight: 500; fill: #334155; }
+    </style>
+
+    <filter id="card-shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+
+    <marker id="arr-rel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0284C7"/>
+    </marker>
+    <marker id="arr-cfg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6366F1"/>
+    </marker>
+    <marker id="arr-run" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0D9488"/>
+    </marker>
+
+    <clipPath id="clip-spec"><rect x="40" y="96" width="290" height="278" rx="10"/></clipPath>
+    <clipPath id="clip-cfg"><rect x="40" y="426" width="290" height="258" rx="10"/></clipPath>
+    <clipPath id="clip-atr"><rect x="445" y="96" width="320" height="162" rx="10"/></clipPath>
+    <clipPath id="clip-map"><rect x="445" y="280" width="320" height="134" rx="10"/></clipPath>
+    <clipPath id="clip-bar"><rect x="445" y="468" width="320" height="216" rx="10"/></clipPath>
+    <clipPath id="clip-plan"><rect x="880" y="96" width="320" height="262" rx="10"/></clipPath>
+    <clipPath id="clip-res"><rect x="880" y="416" width="320" height="268" rx="10"/></clipPath>
+  </defs>
+
+  <!-- 背景 -->
+  <rect x="0" y="0" width="1240" height="720" rx="16" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <text x="40" y="42" class="sans title">swing_prob_backtest 核心数据模型 ER 图</text>
+  <text x="40" y="65" class="sans subtitle">7 个核心实体、PK / FK / ENUM 约束与基数关系（详见 docs/data-model.md）</text>
+
+  <!-- 图例 -->
+  <g transform="translate(730, 34)">
+    <rect x="0" y="0" width="28" height="16" rx="4" fill="#FEF3C7"/>
+    <text x="14" y="11.5" text-anchor="middle" class="mono tag-text" fill="#B45309">PK</text>
+    <text x="34" y="12" class="sans legend-text">主键</text>
+
+    <rect x="74" y="0" width="28" height="16" rx="4" fill="#DBEAFE"/>
+    <text x="88" y="11.5" text-anchor="middle" class="mono tag-text" fill="#1D4ED8">FK</text>
+    <text x="108" y="12" class="sans legend-text">外键</text>
+
+    <rect x="148" y="0" width="42" height="16" rx="4" fill="#EDE9FE"/>
+    <text x="169" y="11.5" text-anchor="middle" class="mono tag-text" fill="#6D28D9">ENUM</text>
+    <text x="196" y="12" class="sans legend-text">枚举值</text>
+
+    <text x="256" y="12" class="mono legend-text" fill="#0369A1">1 / 1..* / 0..*  基数</text>
+  </g>
+
+  <!-- ==================== 关系连线（走列间通道，绝不穿卡片） ==================== -->
+  <!-- 1. ContractSpec -> DailyAtr (y=150) -->
+  <path d="M 330 150 L 439 150" fill="none" stroke="#0284C7" stroke-width="1.6" marker-end="url(#arr-rel)"/>
+  <text x="340" y="143" class="mono card-num">1</text>
+  <text x="415" y="143" class="mono card-num">1..*</text>
+  <rect x="358" y="156" width="58" height="18" rx="9" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="387" y="168.5" text-anchor="middle" class="mono rel-label">symbol</text>
+
+  <!-- 2. ContractSpec -> MainContractMap (y=316) -->
+  <path d="M 330 316 L 439 316" fill="none" stroke="#0284C7" stroke-width="1.6" marker-end="url(#arr-rel)"/>
+  <text x="340" y="309" class="mono card-num">1</text>
+  <text x="415" y="309" class="mono card-num">1..*</text>
+  <rect x="358" y="322" width="58" height="18" rx="9" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="387" y="334.5" text-anchor="middle" class="mono rel-label">symbol</text>
+
+  <!-- 3. ContractSpec -> MinuteBar (x=330, y=354 -> x=376 -> y=516 -> x=445, y=516) -->
+  <path d="M 330 354 L 376 354 L 376 516 L 439 516" fill="none" stroke="#0284C7" stroke-width="1.6" marker-end="url(#arr-rel)"/>
+  <text x="340" y="348" class="mono card-num">1</text>
+  <text x="415" y="509" class="mono card-num">0..*</text>
+  <rect x="347" y="482" width="58" height="18" rx="9" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="376" y="494.5" text-anchor="middle" class="mono rel-label">symbol</text>
+
+  <!-- 4. AccountConfig -> TradePlan (走 y=450 水平走廊到 x=822 向上进 TradePlan y=292) -->
+  <path d="M 330 450 L 822 450 L 822 292 L 874 292" fill="none" stroke="#6366F1" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-cfg)"/>
+  <text x="340" y="443" class="mono card-num" fill="#4338CA">1</text>
+  <text x="850" y="285" class="mono card-num" fill="#4338CA">0..*</text>
+  <rect x="774" y="360" width="96" height="20" rx="10" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1"/>
+  <text x="822" y="373.5" text-anchor="middle" class="sans rel-label" fill="#4338CA">仓位/风控约束</text>
+
+  <!-- 5. MainContractMap -> MinuteBar (中列内部垂直 x=530, y=414..468) -->
+  <path d="M 530 414 L 530 462" fill="none" stroke="#0284C7" stroke-width="1.6" marker-end="url(#arr-rel)"/>
+  <text x="516" y="427" class="mono card-num">1</text>
+  <text x="538" y="463" class="mono card-num">1..*</text>
+  <rect x="544" y="420" width="106" height="19" rx="9.5" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="597" y="433" text-anchor="middle" class="sans rel-label">筛选主力/次主力</text>
+
+  <!-- 6. DailyAtr -> TradePlan (y=176) -->
+  <path d="M 765 176 L 874 176" fill="none" stroke="#0284C7" stroke-width="1.6" marker-end="url(#arr-rel)"/>
+  <text x="774" y="169" class="mono card-num">1</text>
+  <text x="850" y="169" class="mono card-num">0..*</text>
+  <rect x="786" y="182" width="72" height="18" rx="9" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="822" y="194.5" text-anchor="middle" class="mono rel-label">stop_pct</text>
+
+  <!-- 7. MinuteBar -> TradeResult (y=578) -->
+  <path d="M 765 578 L 874 578" fill="none" stroke="#0D9488" stroke-width="1.7" marker-end="url(#arr-run)"/>
+  <text x="774" y="571" class="mono card-num" fill="#0F766E">1..*</text>
+  <text x="850" y="571" class="mono card-num" fill="#0F766E">0..*</text>
+  <rect x="782" y="584" width="82" height="19" rx="9.5" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1"/>
+  <text x="823" y="597" text-anchor="middle" class="sans rel-label" fill="#0F766E">逐 bar 驱动</text>
+
+  <!-- 8. TradePlan -> TradeResult (右列内部垂直 x=1040, y=358..416) -->
+  <path d="M 1040 358 L 1040 410" fill="none" stroke="#0D9488" stroke-width="1.8" marker-end="url(#arr-run)"/>
+  <text x="1026" y="372" class="mono card-num" fill="#0F766E">1</text>
+  <text x="1026" y="407" class="mono card-num" fill="#0F766E">1</text>
+  <rect x="1052" y="376" width="90" height="20" rx="10" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1"/>
+  <text x="1097" y="389.5" text-anchor="middle" class="sans rel-label" fill="#0F766E">1:1 结算产出</text>
+
+  <!-- ==================== 1. ContractSpec (x=40, y=96, w=290, h=278) ==================== -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-spec)">
+      <rect x="40" y="96" width="290" height="278" fill="#FFFFFF"/>
+      <rect x="40" y="96" width="290" height="44" fill="#0284C7"/>
+      <text x="54" y="116" class="mono tbl-name">ContractSpec</text>
+      <text x="54" y="132" class="mono tbl-sub">config/contract_specs.json</text>
+
+      <!-- 字段列表 -->
+      <rect x="52" y="151" width="28" height="16" rx="4" fill="#FEF3C7"/><text x="66" y="162.5" text-anchor="middle" class="mono tag-text" fill="#B45309">PK</text>
+      <text x="86" y="163" class="mono col-name">symbol</text><text x="316" y="163" text-anchor="end" class="mono col-type">str</text>
+
+      <text x="86" y="189" class="mono col-name">name</text><text x="316" y="189" text-anchor="end" class="mono col-type">str</text>
+
+      <rect x="52" y="203" width="32" height="16" rx="4" fill="#EDE9FE"/><text x="68" y="214.5" text-anchor="middle" class="mono tag-text" fill="#6D28D9">ENUM</text>
+      <text x="90" y="215" class="mono col-name">exchange</text><text x="316" y="215" text-anchor="end" class="mono col-type">SHFE|DCE|CZCE|...</text>
+
+      <rect x="52" y="229" width="32" height="16" rx="4" fill="#EDE9FE"/><text x="68" y="240.5" text-anchor="middle" class="mono tag-text" fill="#6D28D9">ENUM</text>
+      <text x="90" y="241" class="mono col-name">sector</text><text x="316" y="241" text-anchor="end" class="mono col-type">19 板块分组</text>
+
+      <text x="54" y="267" class="mono col-name">multiplier / tick_size</text><text x="316" y="267" text-anchor="end" class="mono col-type">int / float</text>
+      <text x="54" y="293" class="mono col-name">margin_rate</text><text x="316" y="293" text-anchor="end" class="mono col-type">float</text>
+
+      <rect x="52" y="307" width="32" height="16" rx="4" fill="#EDE9FE"/><text x="68" y="318.5" text-anchor="middle" class="mono tag-text" fill="#6D28D9">ENUM</text>
+      <text x="90" y="319" class="mono col-name">fee_mode / value</text><text x="316" y="319" text-anchor="end" class="mono col-type">fixed|ratio</text>
+
+      <rect x="52" y="333" width="32" height="16" rx="4" fill="#EDE9FE"/><text x="68" y="344.5" text-anchor="middle" class="mono tag-text" fill="#6D28D9">ENUM</text>
+      <text x="90" y="345" class="mono col-name">night_end</text><text x="316" y="345" text-anchor="end" class="mono col-type">23:00|01:00|null</text>
+    </g>
+    <rect x="40" y="96" width="290" height="278" rx="10" fill="none" stroke="#0284C7" stroke-width="1.5"/>
+  </g>
+
+  <!-- ==================== 2. AccountConfig (x=40, y=426, w=290, h=258) ==================== -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-cfg)">
+      <rect x="40" y="426" width="290" height="258" fill="#FFFFFF"/>
+      <rect x="40" y="426" width="290" height="44" fill="#4F46E5"/>
+      <text x="54" y="446" class="mono tbl-name">AccountConfig</text>
+      <text x="54" y="462" class="mono tbl-sub">src/exit_engine.py (运行时配置)</text>
+
+      <text x="60" y="492" class="mono col-name">initial_capital</text><text x="316" y="492" text-anchor="end" class="mono col-type">100,000.0</text>
+      <text x="60" y="518" class="mono col-name">per_symbol_ratio</text><text x="316" y="518" text-anchor="end" class="mono col-type">0.05</text>
+      <text x="60" y="544" class="mono col-name">max_margin_ratio</text><text x="316" y="544" text-anchor="end" class="mono col-type">0.90</text>
+      <text x="60" y="570" class="mono col-name">step_up_increment/days</text><text x="316" y="570" text-anchor="end" class="mono col-type">100,000 / 5</text>
+
+      <rect x="52" y="584" width="32" height="16" rx="4" fill="#EDE9FE"/><text x="68" y="595.5" text-anchor="middle" class="mono tag-text" fill="#6D28D9">ENUM</text>
+      <text x="90" y="596" class="mono col-name">stop_base_mode</text><text x="316" y="596" text-anchor="end" class="mono col-type">actual|budget</text>
+
+      <text x="60" y="622" class="mono col-name">tp_ratio / be_trigger_r</text><text x="316" y="622" text-anchor="end" class="mono col-type">2.0 / 1.0</text>
+
+      <rect x="52" y="636" width="32" height="16" rx="4" fill="#EDE9FE"/><text x="68" y="647.5" text-anchor="middle" class="mono tag-text" fill="#6D28D9">ENUM</text>
+      <text x="90" y="648" class="mono col-name">tp_gap_mode</text><text x="316" y="648" text-anchor="end" class="mono col-type">cross_pullback|limit</text>
+    </g>
+    <rect x="40" y="426" width="290" height="258" rx="10" fill="none" stroke="#4F46E5" stroke-width="1.5"/>
+  </g>
+
+  <!-- ==================== 3. DailyAtr (x=445, y=96, w=320, h=162) ==================== -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-atr)">
+      <rect x="445" y="96" width="320" height="162" fill="#FFFFFF"/>
+      <rect x="445" y="96" width="320" height="44" fill="#0369A1"/>
+      <text x="459" y="116" class="mono tbl-name">DailyAtr</text>
+      <text x="459" y="132" class="mono tbl-sub">meta/daily_atr.parquet</text>
+
+      <rect x="457" y="151" width="28" height="16" rx="4" fill="#FEF3C7"/><text x="471" y="162.5" text-anchor="middle" class="mono tag-text" fill="#B45309">PK</text>
+      <text x="491" y="163" class="mono col-name">trade_date</text><text x="751" y="163" text-anchor="end" class="mono col-type">str (YYYYMMDD)</text>
+
+      <rect x="457" y="177" width="44" height="16" rx="4" fill="#FEF3C7"/><text x="479" y="188.5" text-anchor="middle" class="mono tag-text" fill="#B45309">PK·FK</text>
+      <text x="507" y="189" class="mono col-name">symbol</text><text x="751" y="189" text-anchor="end" class="mono col-type">str → ContractSpec</text>
+
+      <text x="491" y="215" class="mono col-name">atr26 / rel_atr</text><text x="751" y="215" text-anchor="end" class="mono col-type">float64</text>
+
+      <rect x="457" y="229" width="32" height="16" rx="4" fill="#EDE9FE"/><text x="473" y="240.5" text-anchor="middle" class="mono tag-text" fill="#6D28D9">ENUM</text>
+      <text x="495" y="241" class="mono col-name">stop_pct</text><text x="751" y="241" text-anchor="end" class="mono col-type">0.08 | 0.10 | 0.12</text>
+    </g>
+    <rect x="445" y="96" width="320" height="162" rx="10" fill="none" stroke="#0369A1" stroke-width="1.5"/>
+  </g>
+
+  <!-- ==================== 4. MainContractMap (x=445, y=280, w=320, h=134) ==================== -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-map)">
+      <rect x="445" y="280" width="320" height="134" fill="#FFFFFF"/>
+      <rect x="445" y="280" width="320" height="44" fill="#0369A1"/>
+      <text x="459" y="300" class="mono tbl-name">MainContractMap</text>
+      <text x="459" y="316" class="mono tbl-sub">meta/main_contract_map.parquet</text>
+
+      <rect x="457" y="335" width="28" height="16" rx="4" fill="#FEF3C7"/><text x="471" y="346.5" text-anchor="middle" class="mono tag-text" fill="#B45309">PK</text>
+      <text x="491" y="347" class="mono col-name">trade_date</text><text x="751" y="347" text-anchor="end" class="mono col-type">str</text>
+
+      <rect x="457" y="361" width="44" height="16" rx="4" fill="#FEF3C7"/><text x="479" y="372.5" text-anchor="middle" class="mono tag-text" fill="#B45309">PK·FK</text>
+      <text x="507" y="373" class="mono col-name">symbol</text><text x="751" y="373" text-anchor="end" class="mono col-type">str → ContractSpec</text>
+
+      <text x="491" y="399" class="mono col-name">main_contract / second</text><text x="751" y="399" text-anchor="end" class="mono col-type">str (如 RB2605)</text>
+    </g>
+    <rect x="445" y="280" width="320" height="134" rx="10" fill="none" stroke="#0369A1" stroke-width="1.5"/>
+  </g>
+
+  <!-- ==================== 5. MinuteBar (x=445, y=468, w=320, h=216) ==================== -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-bar)">
+      <rect x="445" y="468" width="320" height="216" fill="#FFFFFF"/>
+      <rect x="445" y="468" width="320" height="44" fill="#0369A1"/>
+      <text x="459" y="488" class="mono tbl-name">MinuteBar</text>
+      <text x="459" y="504" class="mono tbl-sub">bars/{3m|5m|30m|60m}/{year}/{SYM}.parquet</text>
+
+      <rect x="457" y="523" width="28" height="16" rx="4" fill="#FEF3C7"/><text x="471" y="534.5" text-anchor="middle" class="mono tag-text" fill="#B45309">PK</text>
+      <text x="491" y="535" class="mono col-name">trade_date / instrument_id</text><text x="751" y="535" text-anchor="end" class="mono col-type">str</text>
+
+      <rect x="457" y="549" width="44" height="16" rx="4" fill="#FEF3C7"/><text x="479" y="560.5" text-anchor="middle" class="mono tag-text" fill="#B45309">PK·EN</text>
+      <text x="507" y="561" class="mono col-name">is_day / bar_bucket</text><text x="751" y="561" text-anchor="end" class="mono col-type">0|1 / int64</text>
+
+      <rect x="457" y="575" width="28" height="16" rx="4" fill="#DBEAFE"/><text x="471" y="586.5" text-anchor="middle" class="mono tag-text" fill="#1D4ED8">FK</text>
+      <text x="491" y="587" class="mono col-name">symbol</text><text x="751" y="587" text-anchor="end" class="mono col-type">str → ContractSpec</text>
+
+      <text x="491" y="613" class="mono col-name">bar_time / bar_seq</text><text x="751" y="613" text-anchor="end" class="mono col-type">HH:MM / int32</text>
+      <text x="491" y="639" class="mono col-name">open, high, low, close</text><text x="751" y="639" text-anchor="end" class="mono col-type">float64</text>
+      <text x="491" y="665" class="mono col-name">volume, oi, upper/lower</text><text x="751" y="665" text-anchor="end" class="mono col-type">float64</text>
+    </g>
+    <rect x="445" y="468" width="320" height="216" rx="10" fill="none" stroke="#0369A1" stroke-width="1.5"/>
+  </g>
+
+  <!-- ==================== 6. TradePlan (x=880, y=96, w=320, h=262) ==================== -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-plan)">
+      <rect x="880" y="96" width="320" height="262" fill="#FFFFFF"/>
+      <rect x="880" y="96" width="320" height="44" fill="#0F766E"/>
+      <text x="894" y="116" class="mono tbl-name">TradePlan</text>
+      <text x="894" y="132" class="mono tbl-sub">src/exit_engine.py (开仓风控快照)</text>
+
+      <rect x="892" y="151" width="44" height="16" rx="4" fill="#FEF3C7"/><text x="914" y="162.5" text-anchor="middle" class="mono tag-text" fill="#B45309">PK·FK</text>
+      <text x="942" y="163" class="mono col-name">symbol / instrument_id</text><text x="1186" y="163" text-anchor="end" class="mono col-type">str</text>
+
+      <rect x="892" y="177" width="32" height="16" rx="4" fill="#EDE9FE"/><text x="908" y="188.5" text-anchor="middle" class="mono tag-text" fill="#6D28D9">ENUM</text>
+      <text x="930" y="189" class="mono col-name">direction</text><text x="1186" y="189" text-anchor="end" class="mono col-type">1 (多) | -1 (空)</text>
+
+      <text x="930" y="215" class="mono col-name">lots / entry_price</text><text x="1186" y="215" text-anchor="end" class="mono col-type">int / float</text>
+      <text x="930" y="241" class="mono col-name">used_margin / budget</text><text x="1186" y="241" text-anchor="end" class="mono col-type">float</text>
+
+      <rect x="892" y="255" width="44" height="16" rx="4" fill="#DBEAFE"/><text x="914" y="266.5" text-anchor="middle" class="mono tag-text" fill="#1D4ED8">FK·EN</text>
+      <text x="942" y="267" class="mono col-name">stop_pct</text><text x="1186" y="267" text-anchor="end" class="mono col-type">0.08 | 0.10 | 0.12</text>
+
+      <text x="930" y="293" class="mono col-name">risk_amount / stop_price</text><text x="1186" y="293" text-anchor="end" class="mono col-type">float (1R)</text>
+      <text x="930" y="319" class="mono col-name">be_trigger_price</text><text x="1186" y="319" text-anchor="end" class="mono col-type">float (1R 推平保)</text>
+      <text x="930" y="345" class="mono col-name">tp_price / double_tp</text><text x="1186" y="345" text-anchor="end" class="mono col-type">float (2R / 4R)</text>
+    </g>
+    <rect x="880" y="96" width="320" height="262" rx="10" fill="none" stroke="#0F766E" stroke-width="1.5"/>
+  </g>
+
+  <!-- ==================== 7. TradeResult (x=880, y=416, w=320, h=268) ==================== -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-res)">
+      <rect x="880" y="416" width="320" height="268" fill="#FFFFFF"/>
+      <rect x="880" y="416" width="320" height="44" fill="#0F766E"/>
+      <text x="894" y="436" class="mono tbl-name">TradeResult</text>
+      <text x="894" y="452" class="mono tbl-sub">output/smoke_trades_{year}_{mode}.csv</text>
+
+      <rect x="892" y="471" width="44" height="16" rx="4" fill="#FEF3C7"/><text x="914" y="482.5" text-anchor="middle" class="mono tag-text" fill="#B45309">PK·FK</text>
+      <text x="942" y="483" class="mono col-name">symbol / instrument_id</text><text x="1186" y="483" text-anchor="end" class="mono col-type">str</text>
+
+      <rect x="892" y="497" width="28" height="16" rx="4" fill="#FEF3C7"/><text x="906" y="508.5" text-anchor="middle" class="mono tag-text" fill="#B45309">PK</text>
+      <text x="926" y="509" class="mono col-name">entry_date / time</text><text x="1186" y="509" text-anchor="end" class="mono col-type">YYYYMMDD / HH:MM</text>
+
+      <text x="926" y="535" class="mono col-name">exit_date / time / px</text><text x="1186" y="535" text-anchor="end" class="mono col-type">平仓信息</text>
+
+      <rect x="892" y="549" width="32" height="16" rx="4" fill="#EDE9FE"/><text x="908" y="560.5" text-anchor="middle" class="mono tag-text" fill="#6D28D9">ENUM</text>
+      <text x="930" y="561" class="mono col-name">exit_reason</text><text x="1186" y="561" text-anchor="end" class="mono col-type">9 种离场通道</text>
+
+      <text x="926" y="587" class="mono col-name">be_activated / tp_gap</text><text x="1186" y="587" text-anchor="end" class="mono col-type">bool</text>
+      <text x="926" y="613" class="mono col-name">used_tick_adjudication</text><text x="1186" y="613" text-anchor="end" class="mono col-type">bool</text>
+      <text x="926" y="639" class="mono col-name">gross_pnl / fee / slip</text><text x="1186" y="639" text-anchor="end" class="mono col-type">float64</text>
+      <text x="926" y="665" class="mono col-name">net_pnl / r_multiple</text><text x="1186" y="665" text-anchor="end" class="mono col-type">float64</text>
+    </g>
+    <rect x="880" y="416" width="320" height="268" rx="10" fill="none" stroke="#0F766E" stroke-width="1.5"/>
+  </g>
+</svg>

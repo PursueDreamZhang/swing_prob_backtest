@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace; }
+      .title { font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 13px; font-weight: 400; fill: #475569; }
+      .layer-label { font-size: 11px; font-weight: 600; fill: #64748B; letter-spacing: 0.5px; }
+      .card-title { font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .card-desc { font-size: 13px; font-weight: 400; fill: #334155; }
+      .badge-text { font-size: 11px; font-weight: 600; }
+      .edge-label { font-size: 11px; font-weight: 500; fill: #475569; }
+      .infra-title { font-size: 14px; font-weight: 700; fill: #1E293B; }
+      .infra-text { font-size: 12.5px; font-weight: 400; fill: #334155; }
+    </style>
+
+    <filter id="card-shadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6366F1"/>
+    </marker>
+    <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0284C7"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
+    </marker>
+
+    <clipPath id="clip-cli-left"><rect x="40" y="102" width="520" height="102" rx="12"/></clipPath>
+    <clipPath id="clip-cli-right"><rect x="640" y="102" width="520" height="102" rx="12"/></clipPath>
+    <clipPath id="clip-core-1"><rect x="40" y="276" width="320" height="144" rx="12"/></clipPath>
+    <clipPath id="clip-core-2"><rect x="440" y="276" width="320" height="144" rx="12"/></clipPath>
+    <clipPath id="clip-core-3"><rect x="840" y="276" width="320" height="144" rx="12"/></clipPath>
+  </defs>
+
+  <!-- 画布背景 -->
+  <rect x="0" y="0" width="1200" height="630" rx="16" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <text x="40" y="46" class="sans title">swing_prob_backtest 架构图</text>
+  <text x="40" y="69" class="sans subtitle">老雕「回转波段概率交易系统」回测底座 · 核心模块一句话职责与数据流</text>
+
+  <!-- 层级标记 -->
+  <text x="40" y="94" class="sans layer-label">CLI 编排入口</text>
+  <text x="40" y="266" class="sans layer-label">核心业务模块 (src/)</text>
+
+  <!-- ==================== 1. CLI 编排层 (y=102..204) ==================== -->
+  <!-- 左卡: scripts/build_bars.py -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-cli-left)">
+      <rect x="40" y="102" width="520" height="102" rx="12" fill="#FFFFFF"/>
+      <rect x="40" y="102" width="6" height="102" fill="#6366F1"/>
+    </g>
+    <rect x="40" y="102" width="520" height="102" rx="12" fill="none" stroke="#6366F1" stroke-width="1.5"/>
+    <text x="64" y="135" class="mono card-title">scripts/build_bars.py</text>
+    <rect x="466" y="117" width="76" height="22" rx="11" fill="#EEF2FF"/>
+    <text x="504" y="132" text-anchor="middle" class="sans badge-text" fill="#4338CA">数据构建</text>
+    <text x="64" y="170" class="sans card-desc">编排每日主力/ATR 元数据生成与多进程分钟 K 线批量聚合。</text>
+  </g>
+
+  <!-- 右卡: scripts/run_exit_smoke.py -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-cli-right)">
+      <rect x="640" y="102" width="520" height="102" rx="12" fill="#FFFFFF"/>
+      <rect x="640" y="102" width="6" height="102" fill="#6366F1"/>
+    </g>
+    <rect x="640" y="102" width="520" height="102" rx="12" fill="none" stroke="#6366F1" stroke-width="1.5"/>
+    <text x="664" y="135" class="mono card-title">scripts/run_exit_smoke.py</text>
+    <rect x="1066" y="117" width="76" height="22" rx="11" fill="#EEF2FF"/>
+    <text x="1104" y="132" text-anchor="middle" class="sans badge-text" fill="#4338CA">回测验证</text>
+    <text x="664" y="170" class="sans card-desc">生成零指标裸 K 基准信号并驱动机械出场底座做冒烟对比。</text>
+  </g>
+
+  <!-- ==================== 2. 核心业务模块层 (y=276..420) ==================== -->
+  <!-- 左卡: src/atr_and_universe.py (x=40..360, center=200) -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-core-1)">
+      <rect x="40" y="276" width="320" height="144" rx="12" fill="#FFFFFF"/>
+      <rect x="40" y="276" width="320" height="5" fill="#0EA5E9"/>
+    </g>
+    <rect x="40" y="276" width="320" height="144" rx="12" fill="none" stroke="#0EA5E9" stroke-width="1.5"/>
+    <text x="56" y="311" class="mono card-title">src/atr_and_universe.py</text>
+    <rect x="266" y="294" width="78" height="22" rx="11" fill="#E0F2FE"/>
+    <text x="305" y="309" text-anchor="middle" class="sans badge-text" fill="#0369A1">ATR / 品种池</text>
+    <text x="56" y="352" class="sans card-desc">计算文华 26 周期相对 ATR 与真实主力</text>
+    <text x="56" y="374" class="sans card-desc">映射，并按 10W 资金筛出可交易品种池。</text>
+  </g>
+
+  <!-- 中卡: src/tick_aggregator.py (x=440..760, center=600) -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-core-2)">
+      <rect x="440" y="276" width="320" height="144" rx="12" fill="#FFFFFF"/>
+      <rect x="440" y="276" width="320" height="5" fill="#0EA5E9"/>
+    </g>
+    <rect x="440" y="276" width="320" height="144" rx="12" fill="none" stroke="#0EA5E9" stroke-width="1.5"/>
+    <text x="458" y="311" class="mono card-title">src/tick_aggregator.py</text>
+    <rect x="666" y="294" width="78" height="22" rx="11" fill="#E0F2FE"/>
+    <text x="705" y="309" text-anchor="middle" class="sans badge-text" fill="#0369A1">Tick 聚合</text>
+    <text x="458" y="352" class="sans card-desc">流式聚合真实合约 3m/5m/30m/60m K 线，</text>
+    <text x="458" y="374" class="sans card-desc">并提供歧义 K 线的原始 Tick 按需读取。</text>
+  </g>
+
+  <!-- 右卡: src/exit_engine.py (x=840..1160, center=1000) -->
+  <g filter="url(#card-shadow)">
+    <g clip-path="url(#clip-core-3)">
+      <rect x="840" y="276" width="320" height="144" rx="12" fill="#FFFFFF"/>
+      <rect x="840" y="276" width="320" height="5" fill="#0EA5E9"/>
+    </g>
+    <rect x="840" y="276" width="320" height="144" rx="12" fill="none" stroke="#0EA5E9" stroke-width="1.5"/>
+    <text x="858" y="311" class="mono card-title">src/exit_engine.py</text>
+    <rect x="1066" y="294" width="78" height="22" rx="11" fill="#E0F2FE"/>
+    <text x="1105" y="309" text-anchor="middle" class="sans badge-text" fill="#0369A1">机械出场引擎</text>
+    <text x="858" y="352" class="sans card-desc">执行 8/10/12% 止损、1:2 止赢、推平保、</text>
+    <text x="858" y="374" class="sans card-desc">过线回破与阶梯资金风控模拟。</text>
+  </g>
+
+  <!-- ==================== 3. 周边基础设施（唯一单框，不展开） ==================== -->
+  <g>
+    <rect x="40" y="498" width="1120" height="98" rx="12" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="64" y="527" class="sans infra-title">周边基础设施</text>
+    <rect x="160" y="511" width="146" height="22" rx="11" fill="#E2E8F0"/>
+    <text x="233" y="526" text-anchor="middle" class="sans badge-text" fill="#475569">配置 · 存储 · 测试 · 运行时</text>
+    <text x="64" y="555" class="sans infra-text">配置与路径：config/contract_specs.json · src/paths.py　｜　运行与测试：Python (pandas / pyarrow / numpy) · tests/ (pytest)</text>
+    <text x="64" y="578" class="sans infra-text">数据与产物：1d_futures &amp; tick2025/2026 原始 zip　→　/Users/zhangchunfu/my/mac/python/data (Parquet)　·　output/ (回测明细 CSV)</text>
+  </g>
+
+  <!-- ==================== 连接线与标签 ==================== -->
+  <!-- build_bars -> atr_and_universe -->
+  <path d="M 200 204 L 200 270" fill="none" stroke="#6366F1" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+  <rect x="148" y="227" width="104" height="22" rx="11" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="200" y="242" text-anchor="middle" class="sans edge-label">生成主力/ATR</text>
+
+  <!-- build_bars -> tick_aggregator -->
+  <path d="M 430 204 L 430 238 L 600 238 L 600 270" fill="none" stroke="#6366F1" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+  <rect x="466" y="227" width="102" height="22" rx="11" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="517" y="242" text-anchor="middle" class="sans edge-label">并发聚合 K 线</text>
+
+  <!-- run_exit_smoke -> exit_engine -->
+  <path d="M 1000 204 L 1000 270" fill="none" stroke="#6366F1" stroke-width="1.6" marker-end="url(#arrow-indigo)"/>
+  <rect x="952" y="227" width="96" height="22" rx="11" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="1000" y="242" text-anchor="middle" class="sans edge-label">驱动交易模拟</text>
+
+  <!-- atr_and_universe -> tick_aggregator -->
+  <path d="M 360 356 L 434 356" fill="none" stroke="#0284C7" stroke-width="1.6" marker-end="url(#arrow-sky)"/>
+  <rect x="370" y="328" width="60" height="20" rx="10" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="400" y="342" text-anchor="middle" class="sans edge-label" fill="#0369A1">主力清单</text>
+
+  <!-- exit_engine -> tick_aggregator (虚线: 歧义读 Tick) -->
+  <path d="M 840 356 L 766 356" fill="none" stroke="#0284C7" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-sky)"/>
+  <rect x="765" y="328" width="70" height="20" rx="10" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="800" y="342" text-anchor="middle" class="sans edge-label" fill="#0369A1">歧义读 Tick</text>
+
+  <!-- 核心模块 <-> 周边基础设施 -->
+  <path d="M 200 420 L 200 492" fill="none" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-slate)"/>
+  <rect x="142" y="448" width="116" height="22" rx="11" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="200" y="463" text-anchor="middle" class="sans edge-label">读日线 / 写 meta</text>
+
+  <path d="M 600 420 L 600 492" fill="none" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-slate)"/>
+  <rect x="540" y="448" width="120" height="22" rx="11" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="600" y="463" text-anchor="middle" class="sans edge-label">读 Tick / 写 bars</text>
+
+  <path d="M 1000 420 L 1000 492" fill="none" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-slate)"/>
+  <rect x="928" y="448" width="144" height="22" rx="11" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1000" y="463" text-anchor="middle" class="sans edge-label">读配置与 K 线 / 写 CSV</text>
+</svg>
