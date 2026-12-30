@@ -11,8 +11,21 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.exit_engine import AccountConfig, TradePlan, TradeResult, build_trade_plan, simulate_trade
-from src.paths import BARS_DIR, META_DIR, OUTPUT_REPORT_DIR, ContractSpec, load_contract_specs
+from src.exit_engine import (
+    AccountConfig,
+    TickLoader,
+    TradePlan,
+    TradeResult,
+    build_trade_plan,
+    simulate_trade,
+)
+from src.paths import (
+    BARS_DIR,
+    META_DIR,
+    OUTPUT_REPORT_DIR,
+    ContractSpec,
+    load_contract_specs,
+)
 from src.tick_aggregator import aggregate_ticks_df_to_bars, load_contract_ticks
 
 
@@ -46,10 +59,10 @@ def _holding_bars(spec: ContractSpec, contract: str, days: pd.Index) -> Iterator
     yield pd.concat(parts, ignore_index=True)
 
 
-def replay_fill(
-    bars: pd.DataFrame, plan: TradePlan, spec: ContractSpec, cfg: AccountConfig,
+def prepare_fill(
+    bars: pd.DataFrame, plan: TradePlan, spec: ContractSpec,
     day: str, time: str, cross_price: float,
-) -> TradeResult:
+) -> tuple[pd.DataFrame, TickLoader]:
     """从穿价成交这一笔开始检查风险，后续统一用同合约的 5m 行情。"""
     ticks = _traded_ticks(day, plan.instrument_id, spec)
     clock, ms = time.split(".")
@@ -85,10 +98,20 @@ def replay_fill(
             raise ValueError(f"{contract} {td} {is_day}/{bar_bucket} 缺少歧义 K 线成交")
         return part
 
+    return frame, load_bar
+
+
+def replay_fill(
+    bars: pd.DataFrame, plan: TradePlan, spec: ContractSpec, cfg: AccountConfig,
+    day: str, time: str, cross_price: float,
+) -> TradeResult:
+    frame, load_bar = prepare_fill(bars, plan, spec, day, time, cross_price)
     return simulate_trade(frame, 0, plan, spec, cfg, tick_loader=load_bar)
 
 
-def run(fills: pd.DataFrame, cfg: AccountConfig = AccountConfig()) -> pd.DataFrame:
+def run(fills: pd.DataFrame, cfg: AccountConfig | None = None) -> pd.DataFrame:
+    if cfg is None:
+        cfg = AccountConfig()
     budget = cfg.initial_capital * cfg.per_symbol_ratio
     specs = load_contract_specs()
     atr = pd.read_parquet(META_DIR / "daily_atr.parquet")

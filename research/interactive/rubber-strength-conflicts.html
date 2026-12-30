@@ -1,0 +1,126 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>强弱证据冲突</title><style>
+:root{--background:#fff;--foreground:#182333;--muted-foreground:#57667b;--viz-series-1:#2a65c9;--viz-series-2:#ef842e;--viz-series-3:#3eb774;--viz-series-4:#9455c7;--viz-series-5:#ba4867;--border:#dbe3eb;--green:#15844b;--red:#c53646}
+*{box-sizing:border-box}body{max-width:920px;margin:auto;padding:clamp(12px,3vw,34px);font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--foreground);background:white}h1,h3,p{margin:0}h1{font-size:24px}h3{font-size:18px}small,.text-muted{color:var(--muted-foreground)}.text-small,small{font-size:13px}.viz-row,.viz-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button,select{background:white;border:1px solid var(--border);border-radius:20px;padding:7px 14px;color:inherit;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#1764cf;color:white;border-color:#1764cf}button:hover{border-color:#1764cf}.form-range{width:100%}input{accent-color:#1764cf}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--border)}.text-end{text-align:right}figure{margin:0}svg{font-family:inherit}a{color:#155cb0}main{display:grid;gap:12px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr))}main a{border:1px solid var(--border);border-radius:12px;padding:16px;text-decoration:none;display:grid;gap:4px}main a:hover{background:#f2f7ff}main b{font-size:17px}main span{color:var(--foreground);font-size:14px}footer{margin-top:24px;border-top:1px solid var(--border);padding-top:12px;font-size:13px;color:var(--muted-foreground)}@media(max-width:520px){td,th{font-size:12px;padding:6px 2px}.table{overflow-wrap:anywhere}button{font-size:14px;padding:6px 10px}.text-small{font-size:12px}}
+</style><body>
+<div id="rubber-conflicts" style="display:grid;grid-template-columns:minmax(0,1fr);gap:.8em">
+  <div style="padding-inline-end:90px">
+    <h3>三胶 · 2026 年日盘对照</h3>
+    <div id="rc-period" class="text-small tabular-nums"></div>
+  </div>
+  <div class="viz-controls" role="group" aria-label="选择交易日">
+    <button type="button" class="btn" value="20260409" aria-pressed="true">4 月 9 日</button>
+    <button type="button" class="btn" value="20260511" aria-pressed="false">5 月 11 日</button>
+    <button type="button" class="btn" value="20260519" aria-pressed="false">5 月 19 日</button>
+  </div>
+  <div>
+    <div class="text-small" id="rc-key">各项领先值加粗 · 幅度和力度以 A 为单位，速度以 A / 根为单位</div>
+    <table class="table table-sm tabular-nums text-small" aria-label="当前板块强弱" aria-describedby="rc-key">
+      <thead><tr>
+        <th scope="col">合约</th>
+        <th scope="col" class="text-end" id="rc-depth">回调</th>
+        <th scope="col" class="text-end">转向</th>
+        <th scope="col" class="text-end">力度</th>
+        <th scope="col" class="text-end">速度</th>
+      </tr></thead>
+      <tbody id="rc-now"></tbody>
+    </table>
+  </div>
+  <div class="viz-row">
+    <button id="rc-reveal" class="btn" type="button" aria-controls="rc-then" aria-expanded="false">查看下一根</button>
+  </div>
+  <div aria-live="polite">
+    <div id="rc-then" hidden>
+      <h3 id="rc-after"></h3>
+      <table class="table table-sm tabular-nums text-small" aria-label="下一根价格变化和此前极值是否守住">
+        <thead><tr>
+          <th scope="col">合约</th>
+          <th scope="col" class="text-end">前后收盘</th>
+          <th scope="col" class="text-end" id="rc-move">顺向变化</th>
+          <th scope="col" class="text-end" id="rc-test">旧低与新低</th>
+        </tr></thead>
+        <tbody id="rc-result"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+(()=>{
+  const el=s=>document.getElementById("rc-"+s)
+  const root=document.getElementById("rubber-conflicts")
+  const buttons=[...root.querySelectorAll("button[value]")]
+  const series=[{"date":"20260409","dir":1,"from":"09:30","t":"13:45","next":"14:15","data":[{"inst":"BR2605","confirm":"11:15","D":0.362404,"F":0.230621,"V":0.098837,"extreme":16765,"close":16975,"low1":16830,"future":16910,"f1":-0.071383,"h1":1,"topD":false,"topF":false,"topV":false,"topT":true},{"inst":"NR2606","confirm":"13:45","D":0.375829,"F":0.621564,"V":0.178278,"extreme":13905,"close":14120,"low1":14105,"future":14155,"f1":0.101185,"h1":1,"topD":false,"topF":true,"topV":true,"topT":false},{"inst":"RU2609","confirm":"13:45","D":0.315322,"F":0.580193,"V":0.172376,"extreme":16930,"close":17160,"low1":17130,"future":17190,"f1":0.075677,"h1":1,"topD":true,"topF":false,"topV":false,"topT":false}]},{"date":"20260519","dir":1,"from":"09:30","t":"11:15","next":"13:45","data":[{"inst":"BR2606","confirm":"11:15","D":0.318273,"F":0.183007,"V":0.079568,"extreme":15590,"close":15705,"low1":15695,"future":15755,"f1":0.079568,"h1":1,"topD":true,"topF":false,"topV":false,"topT":false},{"inst":"NR2607","confirm":"11:15","D":0.417897,"F":0.461128,"V":0.331436,"extreme":14810,"close":14970,"low1":14915,"future":14945,"f1":-0.072051,"h1":1,"topD":false,"topF":true,"topV":true,"topT":false},{"inst":"RU2609","confirm":"11:15","D":0.42579,"F":0.412055,"V":0.260968,"extreme":17570,"close":17720,"low1":17665,"future":17685,"f1":-0.096146,"h1":1,"topD":false,"topF":false,"topV":false,"topT":false}]},{"date":"20260511","dir":-1,"from":"10:00","t":"13:45","next":"14:15","data":[{"inst":"BR2606","confirm":null,"D":0.326234,"F":0.142728,"V":0.013593,"extreme":15605,"close":15500,"low1":15630,"future":15560,"f1":-0.081559,"h1":0,"topD":false,"topF":false,"topV":false,"topT":false},{"inst":"NR2607","confirm":"13:45","D":0.327687,"F":0.358896,"V":0.109229,"extreme":15100,"close":14985,"low1":15095,"future":15085,"f1":-0.312083,"h1":1,"topD":false,"topF":true,"topV":true,"topT":false},{"inst":"RU2609","confirm":"13:45","D":0.229528,"F":0.301256,"V":0.100419,"extreme":17865,"close":17760,"low1":17875,"future":17860,"f1":-0.28691,"h1":0,"topD":true,"topF":false,"topV":false,"topT":false}]}]
+  let current=series[0], revealed=false
+  const signed=n=>(n>0?"+":n<0?"−":"")+Math.abs(n).toFixed(3)
+  function cell(row,text,highlight=false,extra=null) {
+    const first=row.cells.length===0
+    const item=document.createElement(first?"th":"td")
+    if(first) item.scope="row"
+    else item.className="text-end"
+    const value=document.createElement(highlight?"strong":"span")
+    if(highlight) value.style.color="color-mix(in srgb,var(--viz-series-1) 68%,var(--foreground))"
+    value.textContent=String(text)
+    if(highlight) value.setAttribute("aria-label",text+"，本项领先")
+    item.append(value)
+    if(extra!==null) {
+      const detail=document.createElement("div")
+      detail.textContent=extra
+      item.append(detail)
+    }
+    row.append(item)
+  }
+  function render(){
+    const c=current, long=c.dir===1
+    const depth=long?"回调":"反弹"
+    el("period").textContent=(long?"做多看强":"做空看弱")+"　共同起点 "+c.from+"　观察到 "+c.t
+    el("depth").textContent=depth
+    buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.value===c.date)))
+    const now=el("now"), result=el("result")
+    now.replaceChildren()
+    result.replaceChildren()
+    const first=c.data.map(x=>x.confirm).filter(Boolean).sort()[0]
+    for(const q of c.data){
+      const row=now.insertRow()
+      cell(row,q.inst)
+      cell(row,q.D.toFixed(3),q.topD)
+      cell(row,q.confirm||"未确认",Boolean(q.confirm)&&q.confirm===first)
+      cell(row,q.F.toFixed(3),q.topF)
+      cell(row,q.V.toFixed(3),q.topV)
+      if(!revealed) continue
+      const next=result.insertRow()
+      cell(next,q.inst)
+      cell(next,q.close,false,"→ "+q.future)
+      cell(next,signed(q.f1))
+      cell(next,q.extreme+" →",false,q.low1+" "+(q.h1?"守住":(long?"破低":"破高")))
+    }
+    el("after").textContent=c.next+" 收盘"
+    el("move").textContent=long?"上涨（A）":"下跌（A）"
+    el("test").textContent=long?"低点对照":"高点对照"
+    el("then").hidden=!revealed
+    el("reveal").textContent=revealed?"收起下一根":"查看 "+c.next+" 的结果"
+    el("reveal").setAttribute("aria-expanded",String(revealed))
+  }
+  function save(){
+  }
+  function restore(state){
+    current=series.find(c=>c.date===state?.modelContent?.date)||series[0]
+    revealed=state?.privateContent?.revealed===true
+    render()
+  }
+  buttons.forEach(b=>b.addEventListener("click",()=>{
+    if (b.value===current.date) return
+    current=series.find(c=>c.date===b.value)
+    revealed=false
+    render()
+    save()
+  }))
+  el("reveal").addEventListener("click",()=>{
+    revealed=!revealed
+    render()
+    save()
+  })
+  
+  restore(null)
+})()
+</script>
+
+</body></html>

@@ -1,0 +1,136 @@
+{
+  "experiment_id": "E-S3-011-003",
+  "topic_id": "R-S3-011",
+  "engine": "step3_cases",
+  "dataset_id": "DS-S3-011-003",
+  "question": "Step 2 实际入池后，转向过滤会排除哪些品种，等待原品种能否在同轮内确认？",
+  "usage": "2025-04 至 2026-06 已探索的行情。没有事前选优记录，不代做主观优选，不模拟收益。",
+  "selection": {
+    "history_start": "20250102",
+    "start": "20250407",
+    "last_signal": "20260604",
+    "last_observation": "20260605",
+    "daily_lookback": 60,
+    "hourly_lookback": 80,
+    "selection_atr_width": 0.2,
+    "groups": {
+      "agri_grain": [
+        "C",
+        "CS"
+      ],
+      "agri_meal": [
+        "A",
+        "B",
+        "M",
+        "RM"
+      ],
+      "agri_oil": [
+        "Y",
+        "P",
+        "OI"
+      ],
+      "agri_cotton": [
+        "CF",
+        "CY"
+      ],
+      "black": [
+        "RB",
+        "HC",
+        "I"
+      ],
+      "black_alloy": [
+        "SF",
+        "SM"
+      ],
+      "metal_nickel": [
+        "SS",
+        "NI"
+      ],
+      "chem_oil": [
+        "FU",
+        "LU",
+        "SC",
+        "BU",
+        "PG"
+      ],
+      "chem_polyester": [
+        "PX",
+        "TA",
+        "EG",
+        "PF",
+        "PR"
+      ],
+      "chem_chlor_alkali_bm": [
+        "V",
+        "SH",
+        "SA",
+        "FG",
+        "UR"
+      ],
+      "rubber": [
+        "BR",
+        "RU",
+        "NR"
+      ],
+      "metal_lead_zinc": [
+        "PB",
+        "ZN"
+      ],
+      "new_energy": [
+        "SI",
+        "LC"
+      ],
+      "black_coal": [
+        "JM",
+        "J"
+      ]
+    },
+    "night_slots": {
+      "agri_grain": 4,
+      "agri_meal": 4,
+      "agri_oil": 4,
+      "agri_cotton": 4,
+      "black": 4,
+      "black_alloy": 0,
+      "metal_nickel": 8,
+      "chem_oil": 4,
+      "chem_polyester": 4,
+      "chem_chlor_alkali_bm": 0,
+      "rubber": 4,
+      "metal_lead_zinc": 8,
+      "new_energy": 0,
+      "black_coal": 4
+    },
+    "ticks": "positive_volume",
+    "reference": "previous_15:00",
+    "daily_k": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "hourly_k": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "variants": {
+    "A": "转向仅作比较依据，保留池内候选",
+    "B": "只保留当前确认者参与优选",
+    "C": "在 A 中假设先选某一品种，追踪其同轮同日首次有效确认，原优势变化时重新评估"
+  },
+  "primary": "首日首轮首次可比，按合约、方向及 B/E 发生时价去重，时间及组合升序。未确认逐根追至同轮确认、首次不在原轮的共同收盘或日终。",
+  "secondary": "同板块同向同组合在池且确认分歧。逐个未确认者与同组已确认者配对，跨组合按双方推动身份和时点合并。另取各板块方向日第一个分歧时点，保留同一时点的全部配对。",
+  "measures": "按各自窗口起点价乘周相对 ATR 归一，做空反号。比较后 1、2 根累计变化，区分双方顺向、均未顺向及方向分歧。行情观察独立于是否留池，缺尾段不填。另核对已有模拟穿价的触发时点状态。",
+  "checks": [
+    "时点内仅一位已确认方才作一对一对照",
+    "成员必须来自同参数，确认和回试须对齐完整板块",
+    "不得跨出同一轮次或跨日借用确认",
+    "对应主键缺重或冻结样本身份冲突须停止"
+  ],
+  "dataset_sha256": "60d39e6e13eefa9ac1ff64ffffafd30b1db217a2afeb08fbe11b9fb7a82fe604"
+}

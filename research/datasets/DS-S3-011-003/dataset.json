@@ -1,0 +1,134 @@
+{
+  "id": "DS-S3-011-003",
+  "parent": "DS-S3-011-002",
+  "selection": {
+    "history_start": "20250102",
+    "start": "20250407",
+    "last_signal": "20260604",
+    "last_observation": "20260605",
+    "daily_lookback": 60,
+    "hourly_lookback": 80,
+    "selection_atr_width": 0.2,
+    "groups": {
+      "agri_grain": [
+        "C",
+        "CS"
+      ],
+      "agri_meal": [
+        "A",
+        "B",
+        "M",
+        "RM"
+      ],
+      "agri_oil": [
+        "Y",
+        "P",
+        "OI"
+      ],
+      "agri_cotton": [
+        "CF",
+        "CY"
+      ],
+      "black": [
+        "RB",
+        "HC",
+        "I"
+      ],
+      "black_alloy": [
+        "SF",
+        "SM"
+      ],
+      "metal_nickel": [
+        "SS",
+        "NI"
+      ],
+      "chem_oil": [
+        "FU",
+        "LU",
+        "SC",
+        "BU",
+        "PG"
+      ],
+      "chem_polyester": [
+        "PX",
+        "TA",
+        "EG",
+        "PF",
+        "PR"
+      ],
+      "chem_chlor_alkali_bm": [
+        "V",
+        "SH",
+        "SA",
+        "FG",
+        "UR"
+      ],
+      "rubber": [
+        "BR",
+        "RU",
+        "NR"
+      ],
+      "metal_lead_zinc": [
+        "PB",
+        "ZN"
+      ],
+      "new_energy": [
+        "SI",
+        "LC"
+      ],
+      "black_coal": [
+        "JM",
+        "J"
+      ]
+    },
+    "night_slots": {
+      "agri_grain": 4,
+      "agri_meal": 4,
+      "agri_oil": 4,
+      "agri_cotton": 4,
+      "black": 4,
+      "black_alloy": 0,
+      "metal_nickel": 8,
+      "chem_oil": 4,
+      "chem_polyester": 4,
+      "chem_chlor_alkali_bm": 0,
+      "rubber": 4,
+      "metal_lead_zinc": 8,
+      "new_energy": 0,
+      "black_coal": 4
+    },
+    "ticks": "positive_volume",
+    "reference": "previous_15:00",
+    "daily_k": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "hourly_k": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "source": "25 组既有实际入池、分歧与信号表及交易日历。以此前保存的成交快照目录和 Parquet 指纹重取真实合约。所有区间已用于探索。",
+  "scope": "首日首轮待确认和出现分歧的板块日保留全体共同 30m 及各组合在池轮次。时间按交易日，夜盘在前，截止共同收盘 14:45。分歧行含跨日和再入池，不能与首次推动相加。",
+  "layout": {
+    "quotes.csv": "交易日、板块、合约、共同序号，昨收、开高低收和周相对 ATR。",
+    "live.csv": "本版 pid、交易日和共同序号唯一，记录当时的轮次和自身极值、转向价。关联 entries 的推动身份。",
+    "mixed.csv": "同组合、板块、方向与共同收盘的在池成员。",
+    "signals.csv": "归档微观配置，按触发时之前或同时已完成的板块收盘标注。"
+  },
+  "files": {
+    "research/datasets/DS-S3-011-002/calendar.csv": "51ddde619eff79e0a154ca23ab09c039cf9edfd9f89bf1bfd72d1ea6efbd7beb",
+    "research/datasets/DS-S3-011-003/live.csv": "db641be3353e697140650bb35579093921c7d4809fedba86e327eb6ec52783a9",
+    "research/datasets/DS-S3-011-003/quotes.csv": "d701de1cf2ae460203f35b717045120156f7e98e33e9abdccc6c861f4c2655eb",
+    "research/step3_confirmation/entries.csv": "d250064f0695bf1914ab2281a12280270ef42fc4c31b0673d61924a52adefaa6",
+    "research/step3_confirmation/mixed.csv": "0a9471c83f8a4a9ff84b6391824b6a17af6c441c92ca0374bf74d35b5b990580",
+    "research/step3_confirmation/signals.csv": "7a09fc88eef2c1158fab8a30758fa1b9b33edfcabea167e5446770d9f5edb7fb"
+  },
+  "rebuild": "python -B -m research.manage rebuild E-S3-011-003"
+}

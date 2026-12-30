@@ -1,0 +1,19 @@
+{
+  "research/datasets/DS-S3-011-001/bars.csv": "8ff25e54fc03ef460206834401ec1eed84fb91a10c7b0189911cc99fb6de6490",
+  "research/datasets/DS-S3-011-001/dataset.json": "060e8c376b7e38ec3de641e313d8fec1fa7235fc86b2750cba4a221518ce3ceb",
+  "research/datasets/DS-S3-011-001/membership.csv": "21d29a1faecc357bdf3065ffd1acc77660b9b73d3503f5257eca3ff1cf5256a3",
+  "research/datasets/DS-S3-011-001/pushes.csv": "5d55582f0b2dcfb69b09a269a5df7aede95c7e25d60b59ecff5927a92a0b0171",
+  "research/experiments/E-S3-011-001/experiment.json": "f88769c69a7f50caeaecef523da7738256a6dcb58413853fed8683411dca9274",
+  "research/experiments/E-S3-011-001/runs/RUN-20261230T011801022628Z/comparison.html": "7bbaf8836e10552a5d70c658af0dc9cf325af9d2513333ec29d7a455b059cb2a",
+  "research/experiments/E-S3-011-001/runs/RUN-20261230T011801022628Z/primary.csv": "ffe4c7b2a89d928cdadfc389fcee67392f0940f5a4187add3cc5384980ab597b",
+  "research/experiments/E-S3-011-001/runs/RUN-20261230T011801022628Z/result.json": "88ca120d317c5ed4f023bbed82d0ac4e09c1a34123a76da464f6db08e345068c",
+  "research/experiments/E-S3-011-001/runs/RUN-20261230T011801022628Z/retests.csv": "8423b969a87fc0480930cf779013494202b09753fc74160d07e61ebb3bea3d34",
+  "research/experiments/E-S3-011-001/runs/RUN-20261230T011801022628Z/timeline.csv": "ab5e5c1b403fa136efdd4ed25174608c3ca579563f970f6dbb6e7656333c246f",
+  "research/experiments/E-S3-011-001/runs/RUN-20261230T011807001658Z/result.json": "091c6d2b5eaa013f8b79d067a51672cb0218317aa4549909d4ded8d3b3f28310",
+  "research/experiments/E-S3-011-001/source.zip": "ecda5ffd6899c1b409a1e0c206d611c08c07c14ecdd05739d7bdeefeab1d84b7",
+  "research/step3_confirmation/entries.csv": "d250064f0695bf1914ab2281a12280270ef42fc4c31b0673d61924a52adefaa6",
+  "research/step3_confirmation/inputs.json": "729f2456b4340cf6ad2396c5b9a49ddd764b82d7b235115b96e635eb2bbe58e2",
+  "research/step3_confirmation/mixed.csv": "0a9471c83f8a4a9ff84b6391824b6a17af6c441c92ca0374bf74d35b5b990580",
+  "research/step3_confirmation/samples.csv": "7dba923639e5f9c9b9e3189d55ea7b6af918a4f6464e8d8e3ebcaf396fc6e639",
+  "research/step3_confirmation/signals.csv": "7a09fc88eef2c1158fab8a30758fa1b9b33edfcabea167e5446770d9f5edb7fb"
+}

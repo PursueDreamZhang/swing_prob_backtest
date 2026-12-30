@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>共同起点</title><style>
+:root{--background:#fff;--foreground:#182333;--muted-foreground:#57667b;--viz-series-1:#2a65c9;--viz-series-2:#ef842e;--viz-series-3:#3eb774;--viz-series-4:#9455c7;--viz-series-5:#ba4867;--border:#dbe3eb;--green:#15844b;--red:#c53646}
+*{box-sizing:border-box}body{max-width:920px;margin:auto;padding:clamp(12px,3vw,34px);font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--foreground);background:white}h1,h3,p{margin:0}h1{font-size:24px}h3{font-size:18px}small,.text-muted{color:var(--muted-foreground)}.text-small,small{font-size:13px}.viz-row,.viz-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button,select{background:white;border:1px solid var(--border);border-radius:20px;padding:7px 14px;color:inherit;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#1764cf;color:white;border-color:#1764cf}button:hover{border-color:#1764cf}.form-range{width:100%}input{accent-color:#1764cf}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--border)}.text-end{text-align:right}figure{margin:0}svg{font-family:inherit}a{color:#155cb0}main{display:grid;gap:12px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr))}main a{border:1px solid var(--border);border-radius:12px;padding:16px;text-decoration:none;display:grid;gap:4px}main a:hover{background:#f2f7ff}main b{font-size:17px}main span{color:var(--foreground);font-size:14px}footer{margin-top:24px;border-top:1px solid var(--border);padding-top:12px;font-size:13px;color:var(--muted-foreground)}@media(max-width:520px){td,th{font-size:12px;padding:6px 2px}.table{overflow-wrap:anywhere}button{font-size:14px;padding:6px 10px}.text-small{font-size:12px}}
+</style><body>
+<div id="swing-common-pullback" style="display:grid;grid-template-columns:minmax(0,1fr);gap:1em">
+  <div class="viz-controls">
+    <div class="viz-row" role="group" aria-label="2026 年日盘案例">
+      <button type="button" class="btn" data-day="2026-03-27" aria-pressed="true">3 月 27 日 · 三胶</button>
+      <button type="button" class="btn" data-day="2026-04-10" aria-pressed="false">4 月 10 日 · 氯碱建材</button>
+    </div>
+    <label class="form-label">观察到
+      <select class="form-select tabular-nums">
+        <option>10:00</option>
+        <option>10:45</option>
+        <option>11:15</option>
+        <option selected>13:45</option>
+        <option>14:15</option>
+        <option>14:45</option>
+      </select>
+    </label>
+  </div>
+  <div aria-live="polite">
+    <div class="viz-row">
+      <h3 id="pullback-matrix-title">日盘首次确认与各合约回撤（A）</h3>
+      <span id="pullback-breadth" class="text-small tabular-nums"></span>
+    </div>
+    <table class="table table-sm tabular-nums" aria-labelledby="pullback-matrix-title">
+      <thead>
+        <tr>
+          <th scope="col">判法</th>
+          <th class="text-end" scope="col" data-tooltip="同一根有超过一半品种收低">过半同跌</th>
+          <th class="text-end" scope="col" data-tooltip="每个品种都至少收低过一次，允许发生在不同的 K 线上">各跌过一次</th>
+          <th class="text-end" scope="col" data-tooltip="同一根全部品种收低">全员同跌</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("swing-common-pullback")
+  const buttons = [...root.querySelectorAll("button[data-day]")]
+  const end = root.querySelector("select")
+  const body = root.querySelector("tbody")
+  const breadth = document.getElementById("pullback-breadth")
+  const times = ["09:30","10:00","10:45","11:15","13:45","14:15","14:45"]
+  const samples = {
+    "2026-03-27":[
+      {sym:"NR",atr:0.02654787886035457,c:[13770,13820,13770,13790,13740,13755,13790],l:[13650,13750,13720,13740,13725,13710,13745]},
+      {sym:"RU",atr:0.024783653846153848,c:[16550,16595,16540,16535,16495,16495,16525],l:[16465,16535,16490,16490,16480,16460,16485]},
+      {sym:"BR",atr:0.04395948124443589,c:[18370,18375,18445,18430,17885,17920,17820],l:[18300,18330,18260,18300,17785,17620,17755]}
+    ],
+    "2026-04-10":[
+      {sym:"SA",atr:0.0314019314019314,c:[1141,1139,1140,1147,1149,1145,1148],l:[1124,1137,1137,1138,1147,1143,1144]},
+      {sym:"FG",atr:0.033186363278482005,c:[971,967,966,971,970,965,967],l:[960,965,964,965,968,964,965]},
+      {sym:"V",atr:0.051173402868318126,c:[4979,4983,4948,4950,4974,4963,4959],l:[4975,4971,4938,4929,4949,4954,4956]},
+      {sym:"SH",atr:0.060625814863103006,c:[2078,2075,2067,2064,2069,2061,2064],l:[2071,2072,2064,2054,2063,2055,2061]},
+      {sym:"UR",atr:0.0211943647924199,c:[1840,1833,1831,1833,1829,1828,1828],l:[1835,1833,1830,1830,1828,1824,1827]}
+    ]
+  }
+  let day
+  function appendRow(label, values, strong = []) {
+    const tr = body.insertRow()
+    const th = document.createElement("th")
+    th.scope = "row"
+    th.textContent = label
+    tr.append(th)
+    values.forEach((value,j) => {
+      const td = tr.insertCell()
+      td.className = "text-end"
+      if (strong[j]) {
+        const b = document.createElement("strong")
+        b.textContent = value
+        td.append(b)
+      } else td.textContent = value
+    })
+  }
+  function render(saved,save=false) {
+    const choice = saved?.modelContent ?? saved
+    day = choice?.day === "2026-04-10" ? "2026-04-10" : "2026-03-27"
+    const selected = times.indexOf(choice?.until)
+    const t = selected>0 ? selected : day==="2026-03-27" ? 4 : 5
+    const rows = samples[day]
+    end.value = times[t]
+    buttons.forEach(b => b.setAttribute("aria-pressed",String(b.dataset.day===day)))
+    const seen = new Set()
+    const confirmed = [null,null,null]
+    let declining = []
+    for (let j=1;j<=t;j++) {
+      declining = rows.filter(r => r.c[j]<r.c[j-1]).map(r=>r.sym)
+      declining.forEach(s=>seen.add(s))
+      if (2*declining.length>rows.length) confirmed[0] ??= j
+      if (seen.size===rows.length) confirmed[1] ??= j
+      if (declining.length===rows.length) confirmed[2] ??= j
+    }
+    breadth.textContent = times[t]+" 收低 "+declining.length+"/"+rows.length+(declining.length ? " · "+declining.join("、") : "")
+    const columns = confirmed.map(j => {
+      if (j===null) return null
+      const values = rows.map(r => {
+        const p0 = r.c[j-1]
+        const low = Math.min(...r.l.slice(j,t+1))
+        return Math.max(0,p0-low)/(p0*r.atr)
+      })
+      const low = Math.min(...values)
+      const best = rows.filter((r,k)=>Math.abs(values[k]-low)<1e-10).map(r=>r.sym)
+      return {values,best}
+    })
+    body.replaceChildren()
+    appendRow("起点 t₀",confirmed.map(j=>j===null?"—":times[j-1]))
+    appendRow("确认时刻",confirmed.map(j=>j===null?"待确认":times[j]))
+    rows.forEach((r,k) => appendRow(r.sym+"2605",columns.map(col=>col?col.values[k].toFixed(3):"—"),columns.map(col=>col?.best.includes(r.sym))))
+    appendRow("回撤最小",columns.map(col=>col?col.best.join("、"):"—"))
+  }
+  buttons.forEach(b => b.addEventListener("click",()=>render({day:b.dataset.day},true)))
+  end.addEventListener("change",()=>render({day,until:end.value},true))
+  
+  render(null)
+})()
+</script>
+
+</body></html>

@@ -36,15 +36,18 @@
 2. **独立经济参数，不套乌龙指黑名单**：盈亏与保证金严禁使用 `fat_finger_error` 中的 `turnover_scale`；亦不套用其 `tick_data_quality_blocklist.json`。
 3. **时间与 ATR 口径**：文华 26 周期相对 ATR 自动预热上一年末 60 个交易日（默认剔除国债 `T/TF/TL/TS`）；集合竞价归入开盘首分钟，丢弃盘后延迟快照，累计成交量差分还原增量成交量。
 4. **保持 DAG 解耦与止错扩展位**：`src/exit_engine.py` 不得静态导入 `src/tick_aggregator.py`，歧义 bar 读 Tick 必须通过 `TickLoader` 回调注入；保留 `manual_exit_idx` 止错接口。
-5. **存储职责分离**：原始数据目录只读不改；聚合 Parquet 固定写入 `/Users/zhangchunfu/my/mac/python/data`（`meta/` 与 `bars/`）；回测明细输出至 `output/`。
+5. **存储职责分离**：原始数据只读。聚合 Parquet 默认写入 `/Users/zhangchunfu/my/mac/python/data`（`meta/` 与 `bars/`），迁移路径见 [README](README.md)。回测明细输出至 `output/`。
+
+## 研究交接
+
+开展策略研究前先查[研究索引](research/README.md)和[记录规范](research/GUIDE.md)。沿用已有专题，记录依据、排除项、反例、结论边界和下一步。量化研究保留选样版本、脚本、每次运行的独立证据及可复用的离线交互页。不得覆盖已有运行。研究结论与用户决定分开，未经明确确认不改正式规则。
 
 ## 怎么跑
 
-统一使用已安装 `pandas / pyarrow / numpy / pytest` 的解释器：
+在项目根目录使用按 [README](README.md) 安装依赖的 Python 3.13 环境。
 
 ```bash
-PY=/Users/zhangchunfu/my/mac/python/fat_finger_error/venv/bin/python
-cd /Users/zhangchunfu/my/mac/python/swing_prob_backtest
+PY=.venv/bin/python
 
 # 1. 运行全量单元测试
 $PY -m pytest tests/ -v

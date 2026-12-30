@@ -1,0 +1,140 @@
+{
+  "experiment_id": "E-S3-011-002",
+  "topic_id": "R-S3-011",
+  "dataset_id": "DS-S3-011-002",
+  "question": "在 Step 2 已入池的推动中，要求板块窗口内再次确认转向会改变哪些候选和等待时间？",
+  "usage": "历史探索，按原研究条件重建。未划分独立验证集，不推断成交或收益。",
+  "window": "每个交易日从当日锁定合约的上日 15:00 参照开始，夜盘接日盘。共同完整 30m，严格过半。共同回试用上一根的结构恢复人数决定重置。",
+  "primary": "每段推动首轮在池的首个交易日内，取已有共同窗口的第一个共同收盘。等到当日首次移出或日终为止。",
+  "variants": {
+    "A": "不以板块转向过滤候选",
+    "B": "选优前只保留已确认者",
+    "C": "若该品种已被选中，等待同一品种有效确认。未提供盲选记录，不模拟实际优选。"
+  },
+  "secondary": "所有在池时刻另计回试和多候选并存。只跟踪同一在池轮次和交易日，下一次回试或严格突破旧极值即结束原证据。",
+  "identities": {
+    "push": "合约、方向、B 和 E 对应 60m 时段及价格",
+    "observation": "推动、交易日、收盘序号",
+    "retest": "符合分化且守住旧极值的在池观察主键",
+    "comparison": "板块、方向、交易日、收盘序号"
+  },
+  "controls": {
+    "symbols": 58,
+    "pushes": 666,
+    "entered_d": 69,
+    "entered_d1": 118,
+    "entered": 137,
+    "groups": 14,
+    "members": 42
+  },
+  "checks": [
+    "每个推动恰有一个主分析去向，未入池、板块外、超期、无窗口分别保留",
+    "未确认者拆分为后续确认和观察截止未确认",
+    "重复、遗漏、额外主键或共同收盘不完整均失败",
+    "独立核对 RM2509 的七根图示 K 线及回试先后",
+    "历史争议数字不作为验收目标"
+  ],
+  "selection": {
+    "history_start": "20250102",
+    "start": "20250407",
+    "last_signal": "20260604",
+    "last_observation": "20260605",
+    "daily_lookback": 60,
+    "hourly_lookback": 80,
+    "fractal_k": 3,
+    "selection_atr_width": 0.2,
+    "groups": {
+      "agri_grain": [
+        "C",
+        "CS"
+      ],
+      "agri_meal": [
+        "A",
+        "B",
+        "M",
+        "RM"
+      ],
+      "agri_oil": [
+        "Y",
+        "P",
+        "OI"
+      ],
+      "agri_cotton": [
+        "CF",
+        "CY"
+      ],
+      "black": [
+        "RB",
+        "HC",
+        "I"
+      ],
+      "black_alloy": [
+        "SF",
+        "SM"
+      ],
+      "metal_nickel": [
+        "SS",
+        "NI"
+      ],
+      "chem_oil": [
+        "FU",
+        "LU",
+        "SC",
+        "BU",
+        "PG"
+      ],
+      "chem_polyester": [
+        "PX",
+        "TA",
+        "EG",
+        "PF",
+        "PR"
+      ],
+      "chem_chlor_alkali_bm": [
+        "V",
+        "SH",
+        "SA",
+        "FG",
+        "UR"
+      ],
+      "rubber": [
+        "BR",
+        "RU",
+        "NR"
+      ],
+      "metal_lead_zinc": [
+        "PB",
+        "ZN"
+      ],
+      "new_energy": [
+        "SI",
+        "LC"
+      ],
+      "black_coal": [
+        "JM",
+        "J"
+      ]
+    },
+    "night_slots": {
+      "agri_grain": 4,
+      "agri_meal": 4,
+      "agri_oil": 4,
+      "agri_cotton": 4,
+      "black": 4,
+      "black_alloy": 0,
+      "metal_nickel": 8,
+      "chem_oil": 4,
+      "chem_polyester": 4,
+      "chem_chlor_alkali_bm": 0,
+      "rubber": 4,
+      "metal_lead_zinc": 8,
+      "new_energy": 0,
+      "black_coal": 4
+    },
+    "ticks": "positive_volume",
+    "reference": "previous_15:00"
+  },
+  "supersedes": "E-S3-011-001",
+  "engine": "step3_confirmation",
+  "dataset_sha256": "a157a17efcb865de2f4547d28394fa86f8ae12cb000e0ba23d6247d23e80f413"
+}

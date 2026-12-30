@@ -1,0 +1,148 @@
+{
+  "id": "RUN-20261230T015137666247Z",
+  "experiment": "E-S3-011-002",
+  "dataset": "DS-S3-011-002",
+  "dataset_sha256": "a157a17efcb865de2f4547d28394fa86f8ae12cb000e0ba23d6247d23e80f413",
+  "executor": "Codex",
+  "git_base": "a52461873c79c6767d655f0a1328da693e12c279",
+  "environment": {
+    "python": "3.13.1",
+    "pandas": "2.3.3",
+    "numpy": "2.4.1",
+    "pyarrow": "24.0.0",
+    "pytest": "9.0.2"
+  },
+  "platform": "Darwin",
+  "command": "python -B -m research.manage run E-S3-011-002 Codex --compare RUN-20261230T015137480565Z",
+  "versions": {
+    "definition": {
+      "research/experiments/E-S3-011-002/experiment.json": "98e9081c0e1c10f4a26c56a65945e60c331fc9ffaf784368bfd48e21cc44dcee"
+    },
+    "dataset": {
+      "research/datasets/DS-S3-011-002/dataset.json": "a157a17efcb865de2f4547d28394fa86f8ae12cb000e0ba23d6247d23e80f413",
+      "research/datasets/DS-S3-011-001/bars.csv": "8ff25e54fc03ef460206834401ec1eed84fb91a10c7b0189911cc99fb6de6490",
+      "research/datasets/DS-S3-011-001/membership.csv": "21d29a1faecc357bdf3065ffd1acc77660b9b73d3503f5257eca3ff1cf5256a3",
+      "research/datasets/DS-S3-011-001/pushes.csv": "5d55582f0b2dcfb69b09a269a5df7aede95c7e25d60b59ecff5927a92a0b0171",
+      "research/datasets/DS-S3-011-002/calendar.csv": "51ddde619eff79e0a154ca23ab09c039cf9edfd9f89bf1bfd72d1ea6efbd7beb",
+      "research/datasets/DS-S3-011-002/cycles.csv": "cc6571458b118e23fe4c6cd701d4ca6bf20274556dd1d0a904e5e99a0f0f31b9"
+    },
+    "calculation": {
+      "research/core.py": "7569f4c1258426f538cca95ef22452e6a32251cd148879896c9df9d50d953ee1",
+      "research/manage.py": "c01b56447306c9a47dc7784af80d0799e8ece05dec8b437bd3e0c995d24cda52",
+      "research/step3_confirmation/analysis.py": "4a12f2aa25f8ad4b791ed0fe743d8c5dc491a72afb498df2609de7fb53c2c8ae",
+      "research/step3_confirmation/audit.py": "5ce86d5a1ea948b65765123ffffcbecd24c2286027ecc277e5ecd13d43f64eff",
+      "research/step3_confirmation/window.py": "b766b1ff51252c9cab73ebd1cb8974e4e7e8bd89ede429a1d03e1da4e11e63af"
+    },
+    "presentation": {
+      "research/step3_confirmation/report.py": "3c7cd521e3954d7b76c6ef5514710d1eebde48404ba7fcd8185e384b908ce011",
+      "research/interactive/meal-retest-window.html": "007aa5a0593e8a199438de77785d1346a5bcddf3e9e7ccde7418a2dcac36e8ac"
+    },
+    "rebuild": {
+      "research/step3_confirmation/build.py": "8c31e4ce50ead302ee2e8332557bcacba66b8b53e0973be021424293604fd3f9",
+      "src/tick_aggregator.py": "d62aa350c921d7a9bc522f93a9e68d6e09e492fb9478c1c37fdcfd8ea67495c2",
+      "src/atr_and_universe.py": "d5ca522b884a70754a319cc2d5eeb0afdea5f3261b355225e4633999e68531e4",
+      "config/contract_specs.json": "d0a7d8d526b36b70b1b5c4f7d60de66558d9ea9320fb643e4616cdc12529c9dc",
+      "research/step3_confirmation/study.py": "53820b9d32ae64cafb06c7de4181e1f8482d0342912d47ed07c8105b7a731edf",
+      "src/__init__.py": "615051813a3d8d5ea131674381d12a920f400a3dbc8a1948da7f0532e34bc7dd",
+      "src/paths.py": "35d4c9cc12f9538c0e80e6c5b180e2412efc7e667adb939cf67050bff59d5049",
+      "src/exit_engine.py": "c608deaa6440e7f0a8f8991f8baa68cdb09eff663f7c0d0d4fdcfb70e6d21cff"
+    },
+    "environment": {
+      "requirements.txt": "272a291d45fb24e4843bc47150504f24944bbeaf79015015a363d9bab5409bb0"
+    },
+    "tests": {
+      "tests/test_research.py": "1d36d966b0a2168aafedd73dcedf37c1f83de1876b17c83a4914ba9ee1586fb5"
+    },
+    "reference": {
+      "output/fill_trades.csv": "3835f641e9cafeafad4ae6f907920eca291220ce92e83acb0357013b34e34b13",
+      "research/step3_confirmation/inputs.json": "729f2456b4340cf6ad2396c5b9a49ddd764b82d7b235115b96e635eb2bbe58e2",
+      "research/step3_confirmation/samples.csv": "7dba923639e5f9c9b9e3189d55ea7b6af918a4f6464e8d8e3ebcaf396fc6e639",
+      "research/step3_confirmation/entries.csv": "d250064f0695bf1914ab2281a12280270ef42fc4c31b0673d61924a52adefaa6",
+      "research/step3_confirmation/mixed.csv": "0a9471c83f8a4a9ff84b6391824b6a17af6c441c92ca0374bf74d35b5b990580",
+      "research/step3_confirmation/signals.csv": "7a09fc88eef2c1158fab8a30758fa1b9b33edfcabea167e5446770d9f5edb7fb"
+    }
+  },
+  "outputs": {
+    "primary.csv": "9ec6aadeab899913c83dc2eb714550d097d3df52bc1f25d09fa58f32e41f3538",
+    "timeline.csv": "ab5e5c1b403fa136efdd4ed25174608c3ca579563f970f6dbb6e7656333c246f",
+    "retests.csv": "04c51e1130f60be9d69b266f38ec92507cddad60278fc1e9c94b4ae1ca316a4b",
+    "comparison.html": "fde91ce94cbbb241975f76f5004ad6f0ebcd0af3918148fcb49df0fddab2634f",
+    "source.zip": "79e222c2ab4ae2ce647712e44e8dc68f288399f6355c3ac7d8055aefd9956076"
+  },
+  "summary": {
+    "controls": {
+      "symbols": 58,
+      "pushes": 666,
+      "entered_d": 69,
+      "entered_d1": 118,
+      "entered": 137,
+      "groups": 14,
+      "members": 42
+    },
+    "distribution": {
+      "not_entered": 529,
+      "confirmed": 69,
+      "outside_sector": 30,
+      "off": 6,
+      "unconfirmed": 5,
+      "opening": 18,
+      "no_window": 6,
+      "after_end": 1,
+      "fresh": 1,
+      "reset": 1
+    },
+    "in_scope": 106,
+    "first_interval": 94,
+    "outcomes": {
+      "immediate": 69,
+      "censored": 12,
+      "later": 13
+    },
+    "wait_bars": {
+      "2": 4,
+      "3": 3,
+      "1": 3,
+      "4": 2,
+      "5": 1
+    },
+    "all_intervals": 96,
+    "extra": [
+      {
+        "push": "B2509/1/20250806.12@3692/20250808.12@3762",
+        "stamp": "20250811.13",
+        "cycle": "2"
+      },
+      {
+        "push": "NI2605/-1/20260227.18@141610/20260304.00@134580",
+        "stamp": "20260305.13",
+        "cycle": "2"
+      }
+    ],
+    "observations": 846,
+    "comparisons": 789,
+    "multiple": 57,
+    "mixed": 11,
+    "retests": {
+      "later": 5,
+      "censored": 18,
+      "immediate": 3
+    },
+    "retest_pushes": 21,
+    "reset_retests": {
+      "censored": 7
+    },
+    "censored_by_reason": {
+      "refresh": 4,
+      "day_end": 5,
+      "band": 2,
+      "E": 1
+    },
+    "mixed_days": 3,
+    "mixed_push_sets": 2
+  },
+  "comparison": "RUN-20261230T015137480565Z",
+  "matched": {
+    "calculation": true,
+    "presentation": true
+  }
+}

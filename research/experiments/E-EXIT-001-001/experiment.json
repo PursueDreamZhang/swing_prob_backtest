@@ -1,0 +1,36 @@
+{
+  "experiment_id": "E-EXIT-001-001",
+  "topic_id": "R-EXIT-001",
+  "dataset_id": "DS-EXIT-001-001",
+  "question": "同一批已穿价信号，改变推平保时点会怎样改变出场、持仓和单笔净盈亏？",
+  "selection": {
+    "source": "output/entry_fills.csv",
+    "first": "20250515",
+    "last": "20260528",
+    "period": "5m",
+    "entry": "first_matching_increment_tick",
+    "horizon": "through_last_exit_of_four_rules",
+    "initial_capital": 100000,
+    "per_symbol_ratio": 0.05,
+    "tp_ratio": 2.0,
+    "stop_base_mode": "actual_margin",
+    "tp_gap_mode": "cross_pullback",
+    "slippage_ticks": 1,
+    "rules": {
+      "off": null,
+      "0.5R": 0.5,
+      "1R": 1.0,
+      "1.5R": 1.5
+    }
+  },
+  "baseline": "1R",
+  "controls": {
+    "signals": 43,
+    "fills": 28,
+    "scenarios": 172
+  },
+  "units": "scheme + fill_id + be_rule。fill_id 由真实合约、方向、交易日、穿价时刻及挂价确定。每个方案独立汇总。",
+  "usage": "探索样本，按每方案逐笔汇总，跨日以出场交易日为结果可知日，不推断账户收益。",
+  "engine": "breakeven",
+  "dataset_sha256": "132f3288b6fe68aa5d9f7d2d037cb228c8db3e3ee87e93d1c3e57f4edf70039a"
+}

@@ -1,0 +1,232 @@
+{
+  "id": "RUN-20261230T073500708828Z",
+  "experiment": "E-S3-011-003",
+  "dataset": "DS-S3-011-003",
+  "dataset_sha256": "60d39e6e13eefa9ac1ff64ffffafd30b1db217a2afeb08fbe11b9fb7a82fe604",
+  "executor": "Codex",
+  "git_base": "a52461873c79c6767d655f0a1328da693e12c279",
+  "environment": {
+    "python": "3.13.1",
+    "pandas": "2.3.3",
+    "numpy": "2.4.1",
+    "pyarrow": "24.0.0",
+    "pytest": "9.0.2"
+  },
+  "platform": "Darwin",
+  "command": "python -B -m research.manage run E-S3-011-003 Codex --compare RUN-20261230T073454274057Z",
+  "versions": {
+    "definition": {
+      "research/experiments/E-S3-011-003/experiment.json": "a8a76abfe43d8718132d8ff413fb06172711ff00c698d41839197858e1f861dc"
+    },
+    "dataset": {
+      "research/datasets/DS-S3-011-003/dataset.json": "60d39e6e13eefa9ac1ff64ffffafd30b1db217a2afeb08fbe11b9fb7a82fe604",
+      "research/datasets/DS-S3-011-002/calendar.csv": "51ddde619eff79e0a154ca23ab09c039cf9edfd9f89bf1bfd72d1ea6efbd7beb",
+      "research/datasets/DS-S3-011-003/live.csv": "db641be3353e697140650bb35579093921c7d4809fedba86e327eb6ec52783a9",
+      "research/datasets/DS-S3-011-003/quotes.csv": "d701de1cf2ae460203f35b717045120156f7e98e33e9abdccc6c861f4c2655eb",
+      "research/step3_confirmation/entries.csv": "d250064f0695bf1914ab2281a12280270ef42fc4c31b0673d61924a52adefaa6",
+      "research/step3_confirmation/mixed.csv": "0a9471c83f8a4a9ff84b6391824b6a17af6c441c92ca0374bf74d35b5b990580",
+      "research/step3_confirmation/signals.csv": "7a09fc88eef2c1158fab8a30758fa1b9b33edfcabea167e5446770d9f5edb7fb"
+    },
+    "calculation": {
+      "research/core.py": "7569f4c1258426f538cca95ef22452e6a32251cd148879896c9df9d50d953ee1",
+      "research/manage.py": "33f80808d4f82f2c642674ad09687e882f6f2e9f14f29b405ed12721d42a2a7c",
+      "research/step3_cases/analysis.py": "a7bc755a7b8844564414fe5e851a907b0307aa43c31c5093bd1b9f840ab6e1b3",
+      "research/step3_cases/audit.py": "09d284c2f4300a643f6743834f68d8174eb3c269ce6a3b78f5c9b342b94affb0",
+      "research/step3_confirmation/analysis.py": "4a12f2aa25f8ad4b791ed0fe743d8c5dc491a72afb498df2609de7fb53c2c8ae",
+      "research/step3_confirmation/window.py": "b766b1ff51252c9cab73ebd1cb8974e4e7e8bd89ede429a1d03e1da4e11e63af"
+    },
+    "presentation": {
+      "research/step3_cases/report.py": "f75d378bfa7978a9544cc311e396aa7001428bc1bfaf10ba3d226b07bb150770"
+    },
+    "rebuild": {
+      "research/step3_cases/build.py": "6ed18aa9d89714df49dcd1a82cb6274da69187a37b537fc16802b867b46b88e5",
+      "src/tick_aggregator.py": "d62aa350c921d7a9bc522f93a9e68d6e09e492fb9478c1c37fdcfd8ea67495c2",
+      "src/atr_and_universe.py": "d5ca522b884a70754a319cc2d5eeb0afdea5f3261b355225e4633999e68531e4",
+      "config/contract_specs.json": "d0a7d8d526b36b70b1b5c4f7d60de66558d9ea9320fb643e4616cdc12529c9dc",
+      "research/step3_confirmation/build.py": "8c31e4ce50ead302ee2e8332557bcacba66b8b53e0973be021424293604fd3f9",
+      "research/step3_confirmation/study.py": "53820b9d32ae64cafb06c7de4181e1f8482d0342912d47ed07c8105b7a731edf",
+      "research/step3_confirmation/inputs.json": "729f2456b4340cf6ad2396c5b9a49ddd764b82d7b235115b96e635eb2bbe58e2",
+      "research/datasets/DS-S3-011-002/dataset.json": "a157a17efcb865de2f4547d28394fa86f8ae12cb000e0ba23d6247d23e80f413",
+      "src/__init__.py": "615051813a3d8d5ea131674381d12a920f400a3dbc8a1948da7f0532e34bc7dd",
+      "src/paths.py": "35d4c9cc12f9538c0e80e6c5b180e2412efc7e667adb939cf67050bff59d5049",
+      "src/exit_engine.py": "c608deaa6440e7f0a8f8991f8baa68cdb09eff663f7c0d0d4fdcfb70e6d21cff"
+    },
+    "environment": {
+      "requirements.txt": "272a291d45fb24e4843bc47150504f24944bbeaf79015015a363d9bab5409bb0"
+    },
+    "tests": {
+      "tests/test_step3_cases.py": "875ff09e2a4a2693b81ec516ed86063c3022882883f8b6ca090dfe2c2d0efb34"
+    },
+    "reference": {
+      "output/fill_trades.csv": "3835f641e9cafeafad4ae6f907920eca291220ce92e83acb0357013b34e34b13"
+    }
+  },
+  "outputs": {
+    "first.csv": "1b9706803f66ea0658fb51cb5b68300946e057939b1dc93c60fbead6c2023b20",
+    "board.csv": "ce5d962c7a97321b2780c93103fe81878889d0853ef7f03bb13428f84af4fb07",
+    "members.csv": "258093f1be7d61afaba93f3e727966f21db39b4908695f08351e1640f17f01f9",
+    "duels.csv": "c5152ea17ea53ab422c4dca40e4de6fcb6ae0a4cf3f57bbbcf553c488b7fea7a",
+    "fills.csv": "4904f7f6d061ed23e16323e90fc2ffaebb7bcc1c56b2de25de19aafc02fa9312",
+    "comparison.html": "bd543b8fe59ffcd9f2ffd3d13550e26c2ed6c3763d43c5a3c8dc78cb49cf186b",
+    "source.zip": "74068ddf50f86ca9c36347ea1cec3db44479003fe5b042eecb401c28d8dd3b24"
+  },
+  "summary": {
+    "slot_count": 30,
+    "days": 12,
+    "by_parameter": 114,
+    "unique_pairs": 32,
+    "pool": {
+      "later": 55,
+      "now": 317,
+      "day_end": 17,
+      "left": 41
+    },
+    "median_wait": 3,
+    "pending_only_held": 1,
+    "first_bar": {
+      "total": 94,
+      "end": {
+        "later": 42,
+        "day_end": 13,
+        "left": 39
+      },
+      "two": 86,
+      "favorable": 43,
+      "broken": 18
+    },
+    "confirmed": {
+      "total": 317,
+      "end": {
+        "now": 317
+      },
+      "two": 254,
+      "favorable": 122,
+      "broken": 29
+    },
+    "new_extreme": {
+      "total": 5,
+      "end": {
+        "later": 4,
+        "day_end": 1
+      },
+      "two": 5,
+      "favorable": 2,
+      "broken": 0
+    },
+    "reset": {
+      "total": 8,
+      "end": {
+        "later": 5,
+        "day_end": 2,
+        "left": 1
+      },
+      "two": 7,
+      "favorable": 3,
+      "broken": 1
+    },
+    "unconfirmed": {
+      "total": 6,
+      "end": {
+        "later": 4,
+        "day_end": 1,
+        "left": 1
+      },
+      "two": 5,
+      "favorable": 2,
+      "broken": 0
+    },
+    "mixed": {
+      "end": {
+        "later": 11,
+        "day_end": 16,
+        "left": 5
+      },
+      "ahead_1": {
+        "pending": 18,
+        "confirmed": 10,
+        "missing": 4
+      },
+      "ahead_2": {
+        "pending": 16,
+        "confirmed": 8,
+        "missing": 8
+      },
+      "positive_1": {
+        "pending": 7,
+        "both": 9,
+        "confirmed": 5,
+        "missing": 4,
+        "neither": 7
+      },
+      "positive_2": {
+        "both": 10,
+        "confirmed": 1,
+        "missing": 8,
+        "neither": 10,
+        "pending": 3
+      }
+    },
+    "earliest": {
+      "end": {
+        "later": 7,
+        "day_end": 5,
+        "left": 2
+      },
+      "ahead_1": {
+        "pending": 11,
+        "confirmed": 2,
+        "missing": 1
+      },
+      "ahead_2": {
+        "pending": 8,
+        "confirmed": 5,
+        "missing": 1
+      },
+      "positive_1": {
+        "pending": 4,
+        "both": 4,
+        "neither": 4,
+        "missing": 1,
+        "confirmed": 1
+      },
+      "positive_2": {
+        "both": 6,
+        "confirmed": 1,
+        "neither": 5,
+        "pending": 1,
+        "missing": 1
+      }
+    },
+    "fills_reset": {
+      "stop_loss": 1,
+      "take_profit": 1
+    },
+    "fills_unconfirmed": {
+      "breakeven_stop": 2,
+      "stop_loss": 2
+    },
+    "fills_no_window": {
+      "breakeven_stop": 2,
+      "take_profit": 2
+    },
+    "fills_outside_groups": {
+      "take_profit": 4,
+      "breakeven_stop": 2,
+      "stop_loss": 2
+    },
+    "fills_confirmed": {
+      "breakeven_stop": 3,
+      "stop_loss": 1,
+      "take_profit": 1
+    },
+    "fills_new_extreme": {
+      "breakeven_stop": 2,
+      "stop_loss": 3
+    }
+  },
+  "comparison": "RUN-20261230T073454274057Z",
+  "matched": {
+    "calculation": true,
+    "presentation": true
+  }
+}

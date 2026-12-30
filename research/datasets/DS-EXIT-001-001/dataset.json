@@ -1,0 +1,40 @@
+{
+  "id": "DS-EXIT-001-001",
+  "selection": {
+    "source": "output/entry_fills.csv",
+    "first": "20250515",
+    "last": "20260528",
+    "period": "5m",
+    "entry": "first_matching_increment_tick",
+    "horizon": "through_last_exit_of_four_rules",
+    "initial_capital": 100000,
+    "per_symbol_ratio": 0.05,
+    "tp_ratio": 2.0,
+    "stop_base_mode": "actual_margin",
+    "tp_gap_mode": "cross_pullback",
+    "slippage_ticks": 1,
+    "rules": {
+      "off": null,
+      "0.5R": 0.5,
+      "1R": 1.0,
+      "1.5R": 1.5
+    }
+  },
+  "purpose": "探索样本，按每方案逐笔汇总，跨日以出场交易日为结果可知日，不推断账户收益。",
+  "source": "output/entry_fills.csv 及真实合约穿价成交快照、5m 行情、每日 ATR 与合约配置。以归档的 43 条信号为起点。",
+  "upstream": {
+    "config/contract_specs.json": "d0a7d8d526b36b70b1b5c4f7d60de66558d9ea9320fb643e4616cdc12529c9dc",
+    "output/entry_fills.csv": "1e215a5628169bad8ce7b55ad633ecfc12944ebd098a54c2a4be7f6d1f6f6c89"
+  },
+  "layout": {
+    "signals.csv": "保留方案和来源组合，fill_id 跨方案去重，stop_pct 取入场交易日。",
+    "specs.csv": "涉及的合约经济参数。",
+    "paths.csv": "每笔成交从穿价 Tick 起至四种规则全部出场。首根仅保留穿价后的余段，含该笔成交。没有额外歧义裁决。"
+  },
+  "files": {
+    "research/datasets/DS-EXIT-001-001/paths.csv": "b13b4513d957228360c7e9c216a6b58b694a6d4b6016094d9ce1a22e77652465",
+    "research/datasets/DS-EXIT-001-001/signals.csv": "f01f55ae9c2b986b12d288b99f86c251ccb1e9fd1f71e65d2ad13e3f96b97590",
+    "research/datasets/DS-EXIT-001-001/specs.csv": "940709d4091bb5a182870fb9f9f343a76d173333b01ea7c55720e8a9115aafd1"
+  },
+  "rebuild": "python -B -m research.manage rebuild E-EXIT-001-001"
+}

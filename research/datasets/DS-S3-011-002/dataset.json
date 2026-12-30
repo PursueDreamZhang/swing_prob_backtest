@@ -1,0 +1,143 @@
+{
+  "id": "DS-S3-011-002",
+  "selection": {
+    "history_start": "20250102",
+    "start": "20250407",
+    "last_signal": "20260604",
+    "last_observation": "20260605",
+    "daily_lookback": 60,
+    "hourly_lookback": 80,
+    "fractal_k": 3,
+    "selection_atr_width": 0.2,
+    "groups": {
+      "agri_grain": [
+        "C",
+        "CS"
+      ],
+      "agri_meal": [
+        "A",
+        "B",
+        "M",
+        "RM"
+      ],
+      "agri_oil": [
+        "Y",
+        "P",
+        "OI"
+      ],
+      "agri_cotton": [
+        "CF",
+        "CY"
+      ],
+      "black": [
+        "RB",
+        "HC",
+        "I"
+      ],
+      "black_alloy": [
+        "SF",
+        "SM"
+      ],
+      "metal_nickel": [
+        "SS",
+        "NI"
+      ],
+      "chem_oil": [
+        "FU",
+        "LU",
+        "SC",
+        "BU",
+        "PG"
+      ],
+      "chem_polyester": [
+        "PX",
+        "TA",
+        "EG",
+        "PF",
+        "PR"
+      ],
+      "chem_chlor_alkali_bm": [
+        "V",
+        "SH",
+        "SA",
+        "FG",
+        "UR"
+      ],
+      "rubber": [
+        "BR",
+        "RU",
+        "NR"
+      ],
+      "metal_lead_zinc": [
+        "PB",
+        "ZN"
+      ],
+      "new_energy": [
+        "SI",
+        "LC"
+      ],
+      "black_coal": [
+        "JM",
+        "J"
+      ]
+    },
+    "night_slots": {
+      "agri_grain": 4,
+      "agri_meal": 4,
+      "agri_oil": 4,
+      "agri_cotton": 4,
+      "black": 4,
+      "black_alloy": 0,
+      "metal_nickel": 8,
+      "chem_oil": 4,
+      "chem_polyester": 4,
+      "chem_chlor_alkali_bm": 0,
+      "rubber": 4,
+      "metal_lead_zinc": 8,
+      "new_energy": 0,
+      "black_coal": 4
+    },
+    "ticks": "positive_volume",
+    "reference": "previous_15:00"
+  },
+  "purpose": "历史探索，按原研究条件重建。未划分独立验证集，不推断成交或收益。",
+  "parent": "DS-S3-011-001",
+  "source": "复用首版 3/3 的推动、在池和板块日三表。重建使用日线交易日历、主力及 ATR、30m 和 60m 聚合、合约成交快照和 25 组历史对照。",
+  "slots": [
+    "21:30",
+    "22:00",
+    "22:30",
+    "23:00",
+    "23:30",
+    "00:00",
+    "00:30",
+    "01:00",
+    "01:30",
+    "02:00",
+    "02:30",
+    null,
+    "09:30",
+    "10:00",
+    "10:45",
+    "11:15",
+    "13:45",
+    "14:15",
+    "14:45",
+    "15:00"
+  ],
+  "layout": {
+    "pushes.csv": "每段推动含入池时间和退出原因。B、E 时段按 60m 首个 30m 编号，E_bar 是实际触达的 30m。lag=-1 未入池。",
+    "membership.csv": "Step 2 仍在池的每根收盘，cycle 从 1 开始。",
+    "bars.csv": "有入池记录的板块日全体共同完整 30m，reference 是当日锁定合约上个交易日 15:00 收盘。",
+    "calendar.csv": "本样本按相邻交易日之间有无空缺工作日核定前夜，板块夜盘共同根数另见 selection.night_slots。仅适用已核对区间。",
+    "cycles.csv": "每段推动每轮的移出原因。removed_at 为首次观测到移出的时段末，末日仍在池时留空。"
+  },
+  "files": {
+    "research/datasets/DS-S3-011-001/bars.csv": "8ff25e54fc03ef460206834401ec1eed84fb91a10c7b0189911cc99fb6de6490",
+    "research/datasets/DS-S3-011-001/membership.csv": "21d29a1faecc357bdf3065ffd1acc77660b9b73d3503f5257eca3ff1cf5256a3",
+    "research/datasets/DS-S3-011-001/pushes.csv": "5d55582f0b2dcfb69b09a269a5df7aede95c7e25d60b59ecff5927a92a0b0171",
+    "research/datasets/DS-S3-011-002/calendar.csv": "51ddde619eff79e0a154ca23ab09c039cf9edfd9f89bf1bfd72d1ea6efbd7beb",
+    "research/datasets/DS-S3-011-002/cycles.csv": "cc6571458b118e23fe4c6cd701d4ca6bf20274556dd1d0a904e5e99a0f0f31b9"
+  },
+  "rebuild": "python -B -m research.manage rebuild E-S3-011-002"
+}

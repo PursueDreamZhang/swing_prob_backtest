@@ -1,0 +1,81 @@
+{
+  "id": "DS-S3-011-001",
+  "purpose": "Step 3 历史探索，已用于调参研究。只保留入池板块日的共同收盘，不能用于全市场频率推断。",
+  "history_start": "20250102",
+  "last_signal": "20260604",
+  "last_observation": "20260605",
+  "source": "src/paths.py 中的 META_DIR、BARS_DIR 和 TICK_ARCHIVE_DIR、TICK_2026_DIR，另需 config/contract_specs.json。",
+  "parquet_sha256": "6e31c54a7f34207ce5885e405fd71a0556c2edf03ae1cdf67a189d06eb90d512",
+  "raw_scope": "按交易日和真实合约，从只读日月 zip 取成交量递增的 Tick。按实际使用的切片校验结果，未保存整包原始行情。",
+  "rebuild": "在项目根执行 python -B research/experiments/E-S3-011-001/build_inputs.py，比对已冻结的三个文件，不写入共享行情。",
+  "layout": {
+    "pushes.csv": "每段推动含入池时间和退出原因。B、E 时段按 60m 首个 30m 编号，E_bar 是实际触达的 30m。lag=-1 未入池。",
+    "membership.csv": "Step 2 仍在池的每根收盘，cycle 从 1 开始。",
+    "bars.csv": "有入池记录的板块日全体共同完整 30m，reference 是当日锁定合约上个交易日 15:00 收盘。"
+  },
+  "slots": [
+    "21:30",
+    "22:00",
+    "22:30",
+    "23:00",
+    "23:30",
+    "00:00",
+    "00:30",
+    "01:00",
+    "01:30",
+    "02:00",
+    "02:30",
+    null,
+    "09:30",
+    "10:00",
+    "10:45",
+    "11:15",
+    "13:45",
+    "14:15",
+    "14:45",
+    "15:00"
+  ],
+  "builder_sha256": {
+    "research/experiments/E-S3-011-001/build_inputs.py": "05e1d2ff97e85c938e7e6d646ed0fb3ca5cb6c153d08485141a5fd9512330220",
+    "research/experiments/E-S3-011-001/experiment.json": "f88769c69a7f50caeaecef523da7738256a6dcb58413853fed8683411dca9274",
+    "config/contract_specs.json": "d0a7d8d526b36b70b1b5c4f7d60de66558d9ea9320fb643e4616cdc12529c9dc",
+    "research/step3_confirmation/study.py": "5b280c86197b2bd991fec4995712bd0ba7721cf1aaa61ecc6f6c13817f0fc691",
+    "src/paths.py": "bda15b54a726b0ca6b25bed987a06711bdf1df9fbb7cea3393cc0b3a4c451e82",
+    "src/tick_aggregator.py": "d62aa350c921d7a9bc522f93a9e68d6e09e492fb9478c1c37fdcfd8ea67495c2",
+    "src/atr_and_universe.py": "d5ca522b884a70754a319cc2d5eeb0afdea5f3261b355225e4633999e68531e4",
+    "requirements.txt": "272a291d45fb24e4843bc47150504f24944bbeaf79015015a363d9bab5409bb0"
+  },
+  "files": {
+    "pushes.csv": "5d55582f0b2dcfb69b09a269a5df7aede95c7e25d60b59ecff5927a92a0b0171",
+    "membership.csv": "21d29a1faecc357bdf3065ffd1acc77660b9b73d3503f5257eca3ff1cf5256a3",
+    "bars.csv": "8ff25e54fc03ef460206834401ec1eed84fb91a10c7b0189911cc99fb6de6490"
+  },
+  "preflight": {
+    "note": "预检时 Step 2 极值沿用未筛成交的聚合行情。交叉检查后改用全程新增成交快照，保留入池时刻差异。预检版未用于正式结果。",
+    "first_changes": [
+      [
+        "PL2605/1/20260318.18@8210/20260320.00@9014",
+        "20260320.16",
+        "20260320.15"
+      ]
+    ]
+  },
+  "environment": {
+    "python": "3.13.1",
+    "numpy": "2.4.0",
+    "pandas": "2.3.3",
+    "pyarrow": "24.0.0"
+  },
+  "git_base": "a52461873c79c6767d655f0a1328da693e12c279",
+  "case_tick_check": {
+    "source": "20250521 RM2509 成交量增加的快照",
+    "old_Uw_strict_break": [
+      "10:44:39",
+      2528
+    ],
+    "B_touch": [
+      "14:39:45",
+      2548
+    ]
+  }
+}

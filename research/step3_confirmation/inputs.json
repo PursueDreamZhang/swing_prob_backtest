@@ -1,0 +1,201 @@
+{
+  "run": "python -B -m research.step3_confirmation.study",
+  "python": "3.13.1",
+  "packages": {
+    "numpy": "2.4.0",
+    "pandas": "2.3.3",
+    "pyarrow": "24.0.0"
+  },
+  "input_sha256": {
+    "config/contract_specs.json": "d0a7d8d526b36b70b1b5c4f7d60de66558d9ea9320fb643e4616cdc12529c9dc",
+    "output/fill_trades.csv": "3835f641e9cafeafad4ae6f907920eca291220ce92e83acb0357013b34e34b13",
+    "docs/backtest-parameters.md": "477691511aa01fdb4021d13ae002dd713787cc581427e3a44d7f5d04deebf82a",
+    "src/tick_aggregator.py": "d62aa350c921d7a9bc522f93a9e68d6e09e492fb9478c1c37fdcfd8ea67495c2",
+    "src/exit_engine.py": "c608deaa6440e7f0a8f8991f8baa68cdb09eff663f7c0d0d4fdcfb70e6d21cff",
+    "src/atr_and_universe.py": "d5ca522b884a70754a319cc2d5eeb0afdea5f3261b355225e4633999e68531e4",
+    "src/paths.py": "bda15b54a726b0ca6b25bed987a06711bdf1df9fbb7cea3393cc0b3a4c451e82",
+    "research/step3_confirmation/study.py": "5b280c86197b2bd991fec4995712bd0ba7721cf1aaa61ecc6f6c13817f0fc691"
+  },
+  "parquet_digest": "998cfa3b2ad18c15317aebeef556f23f3a57c18d6be984e257f5ee230d7be166",
+  "zip_digest_by_date_contract_crc_size": "d8a7eaa6faa02ed6fcec4eade2108975c6548a82c3a566f47274b65aa13d97ef",
+  "inputs": {
+    "first": "20250407",
+    "last": "20260604",
+    "follow_to": "20260605",
+    "groups": [
+      [
+        "C",
+        "CS"
+      ],
+      [
+        "A",
+        "B",
+        "M",
+        "RM"
+      ],
+      [
+        "OI",
+        "P",
+        "Y"
+      ],
+      [
+        "CF",
+        "CY"
+      ],
+      [
+        "HC",
+        "I",
+        "RB"
+      ],
+      [
+        "SF",
+        "SM"
+      ],
+      [
+        "NI",
+        "SS"
+      ],
+      [
+        "BU",
+        "FU",
+        "LU",
+        "PG",
+        "SC"
+      ],
+      [
+        "EG",
+        "PF",
+        "PR",
+        "PX",
+        "TA"
+      ],
+      [
+        "FG",
+        "SA",
+        "SH",
+        "UR",
+        "V"
+      ],
+      [
+        "BR",
+        "NR",
+        "RU"
+      ],
+      [
+        "PB",
+        "ZN"
+      ],
+      [
+        "LC",
+        "SI"
+      ],
+      [
+        "J",
+        "JM"
+      ]
+    ],
+    "daily": 60,
+    "hourly": 80,
+    "fractals": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "reference": "previous 15:00",
+    "capital": 100000,
+    "obstacle": "E"
+  },
+  "units": {
+    "sg": "1 多，-1 空",
+    "pid": "本次组合内推动记录标识。合并参数时按 PUSH_KEY 去重",
+    "PUSH_KEY": [
+      "inst",
+      "sg",
+      "b_day",
+      "b_60m_end",
+      "B",
+      "e_day",
+      "e_30m_end",
+      "E"
+    ],
+    "scope": "outside_groups 板块范围外 / after_end 首次入池晚于样本结束 / no_first_interval 首日首次连续在池期间没有可比窗口 / included 可比较",
+    "time": "首次可比较的共同 30m 实际收盘。ix 为会话内收盘序号，夜盘先于日盘。ever_ 字段另看跨日及重新入池。",
+    "status": "confirmed 有效 / first_bar 首次共同承压 / reset 重置 / new_extreme 刷新极值 / unconfirmed 其他未确认",
+    "confirm_after": "now 当时有效 / later 当日同次在池期间稍后确认 / none 未等到。只检验转向，未复原主观优选。",
+    "representative": "跨参数取同一推动最早可比时点，平时刻取编号较小组合。alt_ 仅把首根收盘用作参照，独立去重。",
+    "move_2": "后两根共同收盘相对本次收盘的顺向符号，空白无完整后两根。break_own_2 表示期间严格刷新自身 L 或 U，break_E_2 表示严格刷新 E。",
+    "room": "room 有合格待挂价且可穿一跳 / no_room 无此类价格 / margin 昨收保证金不通过。只试算去重样本及同板块分歧时点。",
+    "early_cross": "未确认时的静态合格价被严格穿过，最晚到确认收盘、首次移出或日终。没有要求出现微观信号，不代表成交。",
+    "micro_scheme": "历史 3m/5m 触发方案代号，与 Step 3 的 A、B、C 无关。unique_fill 按合约、方向、日、成交时刻、挂价去重。"
+  },
+  "main": {
+    "waiting": {
+      "first": 113,
+      "later": 55,
+      "two_bars": 103,
+      "forward": 50,
+      "own_extreme_broken": 19
+    },
+    "confirmed": {
+      "first": 317,
+      "later": 0,
+      "two_bars": 254,
+      "forward": 122,
+      "own_extreme_broken": 29
+    }
+  },
+  "initial_close_only": {
+    "waiting": {
+      "first": 159,
+      "later": 65,
+      "two_bars": 143,
+      "forward": 66,
+      "own_extreme_broken": 31
+    },
+    "confirmed": {
+      "first": 254,
+      "later": 0,
+      "two_bars": 192,
+      "forward": 99,
+      "own_extreme_broken": 17
+    }
+  },
+  "single_market_event": {
+    "waiting": {
+      "first": 108,
+      "later": 53,
+      "two_bars": 100,
+      "forward": 49,
+      "own_extreme_broken": 18
+    },
+    "confirmed": {
+      "first": 301,
+      "later": 0,
+      "two_bars": 239,
+      "forward": 117,
+      "own_extreme_broken": 26
+    }
+  },
+  "three_pairs": {
+    "waiting": {
+      "first": 60,
+      "later": 29,
+      "two_bars": 52,
+      "forward": 21,
+      "own_extreme_broken": 9
+    },
+    "confirmed": {
+      "first": 135,
+      "later": 0,
+      "two_bars": 113,
+      "forward": 53,
+      "own_extreme_broken": 7
+    }
+  },
+  "mixed_times": 30,
+  "mixed_dates": 12,
+  "base_first_life": 94,
+  "base_any_life": 96
+}

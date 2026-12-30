@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>三胶回调排名</title><style>
+:root{--background:#fff;--foreground:#182333;--muted-foreground:#57667b;--viz-series-1:#2a65c9;--viz-series-2:#ef842e;--viz-series-3:#3eb774;--viz-series-4:#9455c7;--viz-series-5:#ba4867;--border:#dbe3eb;--green:#15844b;--red:#c53646}
+*{box-sizing:border-box}body{max-width:920px;margin:auto;padding:clamp(12px,3vw,34px);font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--foreground);background:white}h1,h3,p{margin:0}h1{font-size:24px}h3{font-size:18px}small,.text-muted{color:var(--muted-foreground)}.text-small,small{font-size:13px}.viz-row,.viz-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button,select{background:white;border:1px solid var(--border);border-radius:20px;padding:7px 14px;color:inherit;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#1764cf;color:white;border-color:#1764cf}button:hover{border-color:#1764cf}.form-range{width:100%}input{accent-color:#1764cf}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--border)}.text-end{text-align:right}figure{margin:0}svg{font-family:inherit}a{color:#155cb0}main{display:grid;gap:12px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr))}main a{border:1px solid var(--border);border-radius:12px;padding:16px;text-decoration:none;display:grid;gap:4px}main a:hover{background:#f2f7ff}main b{font-size:17px}main span{color:var(--foreground);font-size:14px}footer{margin-top:24px;border-top:1px solid var(--border);padding-top:12px;font-size:13px;color:var(--muted-foreground)}@media(max-width:520px){td,th{font-size:12px;padding:6px 2px}.table{overflow-wrap:anywhere}button{font-size:14px;padding:6px 10px}.text-small{font-size:12px}}
+</style><body>
+<div id="rubber-depth-1120" style="display:grid;gap:1em;grid-template-columns:minmax(0,1fr)">
+  <div style="padding-inline-end:88px">
+    <h3>三胶做多方向的回撤排名</h3>
+    <div class="text-small tabular-nums">2025 年 11 月 20 日 · 10:00</div>
+  </div>
+  <div class="viz-row" role="group" aria-label="回撤计算方法">
+    <button class="btn" type="button" data-key="pct" aria-pressed="false">百分比</button>
+    <button class="btn" type="button" data-key="atr" aria-pressed="true">ATR 标准化</button>
+    <button class="btn" type="button" data-key="leg" aria-pressed="false">前一推动段</button>
+  </div>
+  <div class="tabular-nums" aria-live="polite">
+    <div class="viz-row">
+      <h3 id="rd-best"></h3>
+      <span class="text-small" id="rd-window"></span>
+    </div>
+    <table class="table table-sm" aria-labelledby="rd-best">
+      <thead>
+        <tr>
+          <th scope="col">合约</th>
+          <th scope="col" id="rd-price" class="text-end"></th>
+          <th scope="col" id="rd-scale" class="text-end"></th>
+          <th scope="col" id="rd-value" class="text-end"></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <label class="form-check">
+    <input class="form-check-input" type="checkbox">
+    <span class="form-check-label">假设 NR 的本轮低点再低一跳（12,400 → 12,395）</span>
+  </label>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("rubber-depth-1120")
+  const group = [...root.querySelectorAll("button[data-key]")]
+  const toggle = root.querySelector("input")
+  const body = root.querySelector("tbody")
+  const label = id => document.getElementById("rd-"+id)
+  const rows = [
+    {name:"RU2601",p:15400,w:15350,atr:0.015862382770039687,b:15200,e:15510,l:15345,color:1},
+    {name:"NR2601",p:12445,w:12400,atr:0.01818808993696886,b:12380,e:12520,l:12395,color:2},
+    {name:"BR2601",p:10625,w:10580,atr:0.020381485436535702,b:10430,e:10715,l:10580,color:3}
+  ]
+  const formats = {
+    pct:["09:30 至 10:00","起点 → 低点","回落点数","回撤率",0.005],
+    atr:["09:30 至 10:00","起点 → 低点","相对 ATR","回撤倍数",0.25],
+    leg:["各自 60m 推动","起点 → 终点","回调低点","回吐比例",1]
+  }
+  let key = "atr"
+  function cell(tr,txt,isHeader=false) {
+    const node=document.createElement(isHeader?"th":"td")
+    node.textContent=txt
+    if (isHeader) node.scope="row"
+    else node.className="text-end"
+    tr.append(node)
+    return node
+  }
+  function draw(save=false) {
+    const [windowLabel,rangeLabel,scaleLabel,measure,scale] = formats[key]
+    for (const b of group) b.setAttribute("aria-pressed",String(b.dataset.key===key))
+    const data=rows.map(r=>{
+      const w=r.w-(r.name==="NR2601" && toggle.checked ? 5 : 0)
+      const l=Math.min(w,r.l)
+      const v=key==="leg" ? (r.e-l)/(r.e-r.b) : (r.p-w)/r.p/(key==="atr" ? r.atr : 1)
+      return {...r,w,l,v}
+    }).sort((a,b)=>a.v-b.v)
+    label("best").textContent="回撤最小 · "+data[0].name
+    label("window").textContent=windowLabel+(toggle.checked?" · 假设行情":" · 实际行情")
+    label("price").textContent=rangeLabel
+    label("scale").textContent=scaleLabel
+    label("value").textContent=measure
+    body.replaceChildren()
+    for (const r of data) {
+      const tr=document.createElement("tr")
+      cell(tr,r.name,true)
+      cell(tr,key==="leg"?r.b+" → "+r.e:r.p+" → "+r.w)
+      cell(tr,key==="leg"?r.l:key==="atr"?(r.atr*100).toFixed(3)+"%":r.p-r.w)
+      const v=cell(tr,key==="atr"?r.v.toFixed(4):(r.v*100).toFixed(key==="leg"?2:3)+"%")
+      const bar=document.createElement("div")
+      bar.setAttribute("aria-hidden","true")
+      bar.style.cssText="height:6px;margin-block:4px;background:var(--viz-series-"+r.color+");width:"+100*r.v/scale+"%"
+      v.append(bar)
+      body.append(tr)
+    }
+  }
+  function restore(snapshot) {
+    const state=snapshot?.modelContent ?? snapshot
+    key=group.some(b=>b.dataset.key===state?.metric)?state.metric:"atr"
+    toggle.checked=state?.lowerNR===true
+    draw()
+  }
+  for (const b of group) b.addEventListener("click",()=>{key=b.dataset.key;draw(true)})
+  toggle.addEventListener("change",()=>draw(true))
+  
+  restore(null)
+})()
+</script>
+
+</body></html>

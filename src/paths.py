@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,12 +11,16 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = PROJECT_ROOT / "config" / "contract_specs.json"
 OUTPUT_REPORT_DIR = PROJECT_ROOT / "output"
 
-RAW_DATA_ROOT = Path("/Users/zhangchunfu/my/mac/python/fat_finger_error/data")
+RAW_DATA_ROOT = Path(
+    os.environ.get("SWING_RAW_DATA_ROOT", "/Users/zhangchunfu/my/mac/python/fat_finger_error/data")
+).expanduser()
 TICK_2026_DIR = RAW_DATA_ROOT / "tick2026"
 TICK_ARCHIVE_DIR = RAW_DATA_ROOT / "tick2011-2025"
 DAILY_1D_DIR = RAW_DATA_ROOT / "1d_futures"
 
-OUTPUT_DATA_DIR = Path("/Users/zhangchunfu/my/mac/python/data")
+OUTPUT_DATA_DIR = Path(
+    os.environ.get("SWING_OUTPUT_DATA_DIR", "/Users/zhangchunfu/my/mac/python/data")
+).expanduser()
 BARS_DIR = OUTPUT_DATA_DIR / "bars"
 META_DIR = OUTPUT_DATA_DIR / "meta"
 

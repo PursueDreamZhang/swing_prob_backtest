@@ -2,6 +2,8 @@
 
 老雕「回转波段概率交易系统」回测底座与数据聚合工具。
 
+接手已有研究请先看[研究索引](research/README.md)、[交接规范](research/GUIDE.md)和[离线交互图册](research/interactive/index.html)。在项目根执行 `.venv/bin/python -B -m research.manage check` 可只读核验档案。
+
 ## 目录结构
 
 - `config/contract_specs.json`：经济合约乘数、最小变动价位、常规保证金率、手续费、板块分组与夜盘收盘时间。
@@ -21,7 +23,12 @@ python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-在新电脑上聚合数据或运行回测前，请将 `src/paths.py` 中的 `RAW_DATA_ROOT` 和 `OUTPUT_DATA_DIR` 改为本机的原始行情目录和聚合数据目录。仓库不含行情数据。
+冻结研究可直接复算。聚合、从原始行情重建或运行完整回测还需外部数据。原机沿用 [src/paths.py](src/paths.py) 中的默认目录，迁移时在当前终端设置实际路径。
+
+```bash
+export SWING_RAW_DATA_ROOT="/path/to/raw"      # 含 1d_futures、tick2011-2025、tick2026
+export SWING_OUTPUT_DATA_DIR="/path/to/data"  # 含 meta、bars
+```
 
 ## 常用命令
 

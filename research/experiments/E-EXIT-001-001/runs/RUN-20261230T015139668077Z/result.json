@@ -1,0 +1,187 @@
+{
+  "id": "RUN-20261230T015139668077Z",
+  "experiment": "E-EXIT-001-001",
+  "dataset": "DS-EXIT-001-001",
+  "dataset_sha256": "132f3288b6fe68aa5d9f7d2d037cb228c8db3e3ee87e93d1c3e57f4edf70039a",
+  "executor": "Codex",
+  "git_base": "a52461873c79c6767d655f0a1328da693e12c279",
+  "environment": {
+    "python": "3.13.1",
+    "pandas": "2.3.3",
+    "numpy": "2.4.1",
+    "pyarrow": "24.0.0",
+    "pytest": "9.0.2"
+  },
+  "platform": "Darwin",
+  "command": "python -B -m research.manage run E-EXIT-001-001 Codex --compare RUN-20261230T015138652598Z",
+  "versions": {
+    "definition": {
+      "research/experiments/E-EXIT-001-001/experiment.json": "8bcb5259987bce9df684da2dc6fcb8dbcc5d665a44c72e153eae2669196643e3"
+    },
+    "dataset": {
+      "research/datasets/DS-EXIT-001-001/dataset.json": "132f3288b6fe68aa5d9f7d2d037cb228c8db3e3ee87e93d1c3e57f4edf70039a",
+      "research/datasets/DS-EXIT-001-001/paths.csv": "b13b4513d957228360c7e9c216a6b58b694a6d4b6016094d9ce1a22e77652465",
+      "research/datasets/DS-EXIT-001-001/signals.csv": "f01f55ae9c2b986b12d288b99f86c251ccb1e9fd1f71e65d2ad13e3f96b97590",
+      "research/datasets/DS-EXIT-001-001/specs.csv": "940709d4091bb5a182870fb9f9f343a76d173333b01ea7c55720e8a9115aafd1"
+    },
+    "calculation": {
+      "research/core.py": "7569f4c1258426f538cca95ef22452e6a32251cd148879896c9df9d50d953ee1",
+      "research/manage.py": "c01b56447306c9a47dc7784af80d0799e8ece05dec8b437bd3e0c995d24cda52",
+      "research/breakeven/analysis.py": "24e7f951c8d17c840b5df82cc28a4c940a07a591ee9dd6b439cb8ad8ad383377",
+      "research/breakeven/audit.py": "19c3344051b424de89687eca4b33ae268174e892d842d99083ade50ba74a6f36",
+      "src/__init__.py": "615051813a3d8d5ea131674381d12a920f400a3dbc8a1948da7f0532e34bc7dd",
+      "src/paths.py": "35d4c9cc12f9538c0e80e6c5b180e2412efc7e667adb939cf67050bff59d5049",
+      "src/exit_engine.py": "c608deaa6440e7f0a8f8991f8baa68cdb09eff663f7c0d0d4fdcfb70e6d21cff"
+    },
+    "presentation": {
+      "research/breakeven/report.py": "909e263facb0f17841de4ec5f9a6b7825275c5d400185111177028922a536c97"
+    },
+    "rebuild": {
+      "research/breakeven/build.py": "d8db5e0c14888a8bd4772480a3da464aa0d30d3e96cdb490c5ce3b328d9dd4b1",
+      "src/tick_aggregator.py": "d62aa350c921d7a9bc522f93a9e68d6e09e492fb9478c1c37fdcfd8ea67495c2",
+      "src/atr_and_universe.py": "d5ca522b884a70754a319cc2d5eeb0afdea5f3261b355225e4633999e68531e4",
+      "config/contract_specs.json": "d0a7d8d526b36b70b1b5c4f7d60de66558d9ea9320fb643e4616cdc12529c9dc",
+      "scripts/run_fill_exits.py": "e32e30c7b02e37cfb9021da0aac6e1a5287561a9e80d95e1dabc3a78720f07c9",
+      "output/entry_fills.csv": "1e215a5628169bad8ce7b55ad633ecfc12944ebd098a54c2a4be7f6d1f6f6c89"
+    },
+    "environment": {
+      "requirements.txt": "272a291d45fb24e4843bc47150504f24944bbeaf79015015a363d9bab5409bb0"
+    },
+    "tests": {
+      "tests/test_research.py": "1d36d966b0a2168aafedd73dcedf37c1f83de1876b17c83a4914ba9ee1586fb5",
+      "tests/test_exit_engine.py": "e2e0c2d988b0da7020cc0c3ba3c25b31e683df91bd2fb672931b8456600feadc",
+      "tests/test_fill_exits.py": "fadf6bead94586be056fb73c5e30c7d8ffa3d687efad22aa6697c6bf8d2c0bea",
+      "scripts/compare_breakeven.py": "872dcb37d528f694f6d92434695d894966c067cd99a6295c3735ee22779a1b45"
+    },
+    "reference": {
+      "output/fill_trades.csv": "3835f641e9cafeafad4ae6f907920eca291220ce92e83acb0357013b34e34b13",
+      "output/breakeven_trades.csv": "79b248a57ab0a1ed0d8f188cd3ca932287568958d44cacd54407e35b3b5c5ea2"
+    }
+  },
+  "outputs": {
+    "trades.csv": "065f697cbabe7c8a628a88bed61a869f6e802c15afa30662cf328c3bd560a3c6",
+    "comparison.html": "e389c7f03644e6616334fa2a8ee8ef0a08fc7d7f0fd0bb60319a682cada7bdce",
+    "source.zip": "0a30683f7f3a717b7292bd3baa14491116dac4adeb7d112e62f869b262a7f400"
+  },
+  "summary": {
+    "controls": {
+      "signals": 43,
+      "fills": 28,
+      "scenarios": 172
+    },
+    "by_scheme": {
+      "A": {
+        "off": {
+          "count": 13,
+          "net_pnl": 86.43,
+          "delta_vs_1r": 850.08,
+          "cross_day": 13
+        },
+        "0.5R": {
+          "count": 13,
+          "net_pnl": -703.65,
+          "delta_vs_1r": 60.0,
+          "cross_day": 12
+        },
+        "1R": {
+          "count": 13,
+          "net_pnl": -763.65,
+          "delta_vs_1r": 0.0,
+          "cross_day": 13
+        },
+        "1.5R": {
+          "count": 13,
+          "net_pnl": -1353.66,
+          "delta_vs_1r": -590.01,
+          "cross_day": 13
+        }
+      },
+      "B": {
+        "off": {
+          "count": 13,
+          "net_pnl": 5844.38,
+          "delta_vs_1r": 1085.08,
+          "cross_day": 11
+        },
+        "0.5R": {
+          "count": 13,
+          "net_pnl": 3419.43,
+          "delta_vs_1r": -1339.87,
+          "cross_day": 9
+        },
+        "1R": {
+          "count": 13,
+          "net_pnl": 4759.3,
+          "delta_vs_1r": 0.0,
+          "cross_day": 11
+        },
+        "1.5R": {
+          "count": 13,
+          "net_pnl": 4404.3,
+          "delta_vs_1r": -355.0,
+          "cross_day": 11
+        }
+      },
+      "C": {
+        "off": {
+          "count": 17,
+          "net_pnl": 1692.14,
+          "delta_vs_1r": 515.07,
+          "cross_day": 17
+        },
+        "0.5R": {
+          "count": 17,
+          "net_pnl": 507.2,
+          "delta_vs_1r": -669.87,
+          "cross_day": 14
+        },
+        "1R": {
+          "count": 17,
+          "net_pnl": 1177.07,
+          "delta_vs_1r": 0.0,
+          "cross_day": 17
+        },
+        "1.5R": {
+          "count": 17,
+          "net_pnl": 252.06,
+          "delta_vs_1r": -925.01,
+          "cross_day": 17
+        }
+      }
+    },
+    "unique": {
+      "off": {
+        "count": 28,
+        "net_pnl": 4350.38,
+        "delta_vs_1r": 1785.11,
+        "cross_day": 26
+      },
+      "0.5R": {
+        "count": 28,
+        "net_pnl": 1895.4,
+        "delta_vs_1r": -669.87,
+        "cross_day": 22
+      },
+      "1R": {
+        "count": 28,
+        "net_pnl": 2565.27,
+        "delta_vs_1r": 0.0,
+        "cross_day": 26
+      },
+      "1.5R": {
+        "count": 28,
+        "net_pnl": 2530.26,
+        "delta_vs_1r": -35.01,
+        "cross_day": 26
+      }
+    },
+    "latest_outcome": "20260601",
+    "signals_with_different_exit_dates": 22,
+    "fills_with_different_exit_dates": 13
+  },
+  "comparison": "RUN-20261230T015138652598Z",
+  "matched": {
+    "calculation": true,
+    "presentation": true
+  }
+}

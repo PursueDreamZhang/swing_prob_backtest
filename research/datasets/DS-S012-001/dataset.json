@@ -1,0 +1,302 @@
+{
+  "id": "DS-S012-001",
+  "type": "历史结果补录",
+  "archived": "2026-12-30",
+  "archived_by": "Codex",
+  "git_base_at_archive": "a52461873c79c6767d655f0a1328da693e12c279",
+  "purpose": "Step 0～2 研究交接。保存历史对照与算例，核对现有冻结表。没有新增行情回放、正式实验或收益验证。",
+  "source": "手册行号对应下方指纹。historical_output_utc 是原计算或核对输出的 UTC 时间，不是行情时间。归档仅保留研究数值。早期中间结果不替代定稿。",
+  "selection": {
+    "history_start": "20250102",
+    "first_confirmation": "20250407",
+    "last_confirmation": "20260604",
+    "last_observation": "20260605",
+    "calendar": "交易日，夜盘排在日盘之前。D 为 60m 推动确认日。D+1 为下一交易日。",
+    "coverage": "58 个品种。2025、2026 已用于探索。",
+    "baseline": "日线 60 根至 D−1，真实合约 80 根 60m，左右各 3 根。日线仅同向趋势，未套区间试验。",
+    "common": "Q 已确认、E 所在 30m 离开最宽到位边界，含每侧 0.20 ATR 的各试验带均在 B 与 E 之间。实际基准带取原影线。",
+    "cohorts": {
+      "旧649": "换月补齐前",
+      "新增17": "补齐后净增部分，6 段原影线到位，1 段入池",
+      "共同666": "旧649 与新增17 合并。357 多、309 空。",
+      "另选207": "只要求原影线适用后额外选出，独立列示。"
+    },
+    "price_test": "10 万档，以 E 近似盈利方向障碍。合格价、一跳空间及静态穿价均未经过实际选优、挂单和完整账户。"
+  },
+  "files": {
+    "research/datasets/DS-S012-001/weekly.csv": "2574703da54d92575ececde70c21a3256efb523503cbb65bc1e59b06f71fc783",
+    "research/datasets/DS-S012-001/equity.csv": "5e534fb816cb24ba67b466d109bb09beddfdf4c4f6254a050b61eef62d122723",
+    "research/datasets/DS-S012-001/daily.csv": "abdc620e8d894df3b55afe985974358436021d5505e1971c9210ab438f8494d4",
+    "research/datasets/DS-S012-001/ranges.csv": "6b2d8ca70024233fdb1040a7138f8fa85a429ac7bd4b9cd2948714db4976e439",
+    "research/datasets/DS-S012-001/single.csv": "a37a2b2854a03401eb12098e75508b2007c2ea22fb79c0ad09cf85ffc071d8b4",
+    "research/datasets/DS-S012-001/combinations.csv": "e6aebbaa7f2d99446b1755bd50fd1ee75a7ffb36a70b42994f96a6330253fcde",
+    "research/datasets/DS-S012-001/bands.csv": "9cf092d906a2d01c3249e692c414d09e8b98406e189c6e8ae2d5a619d80fabf7",
+    "research/datasets/DS-S012-001/confirmation.csv": "9e44faec8ae4910f352f8305469e5fe756078807de2feadce41b82ad3dd84f56",
+    "research/datasets/DS-S012-001/windows.csv": "8e6508488b3798fae49794f06d2ca5a779c8b61af7c22c11f4111689276be6bd",
+    "research/datasets/DS-S012-001/filters.csv": "903e9ae50018e1f6c473fe7a81432c83d36c0710f549764ef29c5ffc1b382dbd",
+    "research/datasets/DS-S012-001/approach.csv": "f59ef7206879e5c8cfebe2b46f650e85603b5fd34dea4afd0faadd881d408820"
+  },
+  "tables": {
+    "weekly.csv": {
+      "topics": [
+        "R-S0-001"
+      ],
+      "key": [
+        "品种",
+        "交易日"
+      ],
+      "rows": 6,
+      "source": "META_DIR/daily_atr.parquet，SOP 0.4 甲醇算例",
+      "scope": "取 MA 在 20260302 至 20260309 的 6 条既有记录。比例为小数，当日收盘值只在收盘后可见。"
+    },
+    "equity.csv": {
+      "topics": [
+        "R-S0-003"
+      ],
+      "key": [
+        "算例"
+      ],
+      "rows": 5,
+      "source": "docs/entry-sop.md 0.1、0.2 及 src/exit_engine.py",
+      "scope": "每行独立。按原表核对档位，用现行比例列出预算、上限。只含规则算例。"
+    },
+    "daily.csv": {
+      "topics": [
+        "R-S1-001"
+      ],
+      "key": [
+        "判法"
+      ],
+      "rows": 5,
+      "source": "参数手册第 66 行表，旧计算核对输出",
+      "scope": "日线趋势，未引入区间。2,191 段双向起始推动，观察到结构失效或样本末。",
+      "historical_output_utc": [
+        "2026-12-27T08:29:46Z"
+      ]
+    },
+    "ranges.csv": {
+      "topics": [
+        "R-S1-001"
+      ],
+      "key": [
+        "判法"
+      ],
+      "rows": 9,
+      "source": "参数手册第 89 行表，旧计算核对输出",
+      "scope": "固定同侧转折确认日起查收盘破位、趋势优先。区间与趋势可重叠，双向日才允许 60m 自定方向。",
+      "historical_output_utc": [
+        "2026-12-27T08:29:46Z"
+      ]
+    },
+    "single.csv": {
+      "topics": [
+        "R-S1-002"
+      ],
+      "key": [
+        "单独改动"
+      ],
+      "rows": 12,
+      "source": "参数手册第 138 行表，历史 B、E 对照和空间统计",
+      "scope": "旧 D+1 单项试算，未按后来的新推动替代规则重算。新增与消失相对同一基准。",
+      "historical_output_utc": [
+        "2026-12-26T16:18:19Z",
+        "2026-12-26T16:19:03Z",
+        "2026-12-26T16:19:30Z"
+      ]
+    },
+    "combinations.csv": {
+      "topics": [
+        "R-S1-003"
+      ],
+      "key": [
+        "日线k",
+        "小时k"
+      ],
+      "rows": 25,
+      "source": "原 25 组最终输出，逐格对照手册第 175 行表及 samples.csv 中的两列 prior_*",
+      "scope": "新推动替代旧轮，观察至样本末。年份按确认日。组合间有重复。当前选样另见 samples.csv，不能覆盖历史列。",
+      "historical_output_utc": [
+        "2026-12-27T13:26:00Z"
+      ]
+    },
+    "bands.csv": {
+      "topics": [
+        "R-S2-001"
+      ],
+      "key": [
+        "样本",
+        "画法"
+      ],
+      "rows": 24,
+      "source": "旧带宽试算输出，核对手册第 306 行表",
+      "scope": "D+1 截止。旧649 与新增17 合并为共同666，三组不得累加。",
+      "historical_output_utc": [
+        "2026-12-26T16:16:57Z"
+      ]
+    },
+    "confirmation.csv": {
+      "topics": [
+        "R-S2-002"
+      ],
+      "key": [
+        "样本",
+        "判法",
+        "等待根数"
+      ],
+      "rows": 32,
+      "source": "历史确认方式交叉输出，核对手册第 350 行表",
+      "scope": "D+1 截止。每组的到位数与首根未越界数在各方案重复。两根内刷新从各方案的首次入池时刻向后观察。",
+      "historical_output_utc": [
+        "2026-12-26T16:16:32Z"
+      ]
+    },
+    "windows.csv": {
+      "topics": [
+        "R-S2-003"
+      ],
+      "key": [
+        "样本",
+        "截止",
+        "旧轮结束判法"
+      ],
+      "rows": 60,
+      "source": "原跨日与 E 失效交叉输出，核对手册第 384、406 行表",
+      "scope": "D+0 为确认日收盘，D+1 至 D+5 按交易日累计。只列首次入池，不累加各截止行。另选207 单独观察。含确认前触及E 是早期敏感性检查。手册对照为确认后相等才失效，确认前严格越过即失效，后者只留有 D+1 和样本末结果。",
+      "historical_output_utc": [
+        "2026-12-27T06:04:45Z",
+        "2026-12-27T06:06:04Z"
+      ]
+    },
+    "filters.csv": {
+      "topics": [
+        "R-S2-004"
+      ],
+      "key": [
+        "单独条件"
+      ],
+      "rows": 5,
+      "source": "手册第 435 行表，历史输出可交叉核对 75% 与 0.5 ATR 两项",
+      "scope": "每次从 D+1 首次入池 118 段独立筛选。",
+      "historical_output_utc": [
+        "2026-12-26T16:17:21Z"
+      ]
+    },
+    "approach.csv": {
+      "topics": [
+        "R-S2-004"
+      ],
+      "key": [
+        "提示距离"
+      ],
+      "rows": 3,
+      "source": "历史触带前提示输出，核对手册第 459 行表",
+      "scope": "确认时尚有效且未触带 490 段，D+1 截止。提前时间只计提示后到位者。",
+      "historical_output_utc": [
+        "2026-12-26T16:16:57Z"
+      ]
+    }
+  },
+  "additional_evidence": {
+    "R-S0-001": {
+      "checked_at_archive": "配置 58 个品种 23 组，两个年份各 4 个周期，每组目录各 58 个文件。仅核文件集合。两张元数据表在 20250102～20260605 各 19,538 行，343 个交易日，品种日键无重复。",
+      "external_meta_sha256": {
+        "main_contract_map.parquet": "82af44f84a7dd7d70d28be55ae3d5ad6a025bec9b550e826bd68540762ed1a45",
+        "daily_atr.parquet": "0df362825a6822deb126e1f50a4ee4ea072c88675803428626363406cb9744bb"
+      }
+    },
+    "R-S0-002": {
+      "source": "手册第 764 行起与历史输出",
+      "historical_output_utc": [
+        "2026-12-29T01:44:41Z",
+        "2026-12-29T06:29:19Z"
+      ],
+      "day_bars": 82908,
+      "night_bars": 40552,
+      "day_changed": 367,
+      "night_changed": 253,
+      "high_changed": 313,
+      "low_changed": 307,
+      "close_changed": 0,
+      "limit": "分时段和分高低价是同一批 620 根的两种分法。未恢复逐根明细。"
+    },
+    "R-S1-002": {
+      "source": "手册第 157 行起，旧 30m 同时间窗核对",
+      "historical_output_utc": [
+        "2026-12-26T16:19:33Z"
+      ],
+      "same_direction": 533,
+      "same_E": 306,
+      "same_B_E": 115,
+      "base": 666
+    },
+    "R-S2-003": {
+      "source": "旧 E 试验汇总与冻结 pushes.csv",
+      "historical_output_utc": [
+        "2026-12-27T06:04:45Z"
+      ],
+      "old_stop_counts": {
+        "E": 338,
+        "band": 191,
+        "pivot": 68,
+        "trend": 29,
+        "roll": 23,
+        "B": 16,
+        "end": 1
+      },
+      "current_stop_counts": {
+        "data_end": 4,
+        "E": 338,
+        "replacement": 68,
+        "band": 191,
+        "B": 16,
+        "daily": 29,
+        "roll": 20
+      },
+      "limit": "只比较字段含义相近的计数。旧名单不足，无法确定到哪一条或归因。"
+    },
+    "R-S2-004": {
+      "source": "手册第 508 行起，触带后连续 3 根 5m 停顿，D+1 截止。",
+      "historical_output_utc": [
+        "2026-12-26T16:19:33Z"
+      ],
+      "touch": 289,
+      "hint": 175,
+      "entered_after_hint": 89,
+      "median_trading_minutes": 70,
+      "renewed_after_hint": 82,
+      "renewed_then_entered": 30,
+      "entered_without_hint": 29
+    }
+  },
+  "limits": "旧研究未留齐可执行环境、逐段输入与原脚本。不能从汇总还原总体，也不能将旧表空间或穿价拼到当前试点。参考文件指纹只对应补录时版本。",
+  "restore": "连同本目录复制项目研究资料。按研究索引校验归档。weekly.csv 可从 META_DIR 按表述筛选，equity.csv 可按 SOP 算例复查。历史额外分组需保留本目录原表，手册无全部行。当前 3/3 可按 E-S3-011-002 的说明另行重建。",
+  "reference_at_archive": {
+    "docs/entry-sop.md": "e614640d62724e63b5dad599e6467ade2af506fa134e1b6f945c9b91c18dc65d",
+    "docs/backtest-parameters.md": "477691511aa01fdb4021d13ae002dd713787cc581427e3a44d7f5d04deebf82a",
+    "docs/strategy-logic.md": "745467d89f8ea79779b547187d6a3a4ce8d3615c4041faa3131896c2bcc1bfc2",
+    "config/contract_specs.json": "d0a7d8d526b36b70b1b5c4f7d60de66558d9ea9320fb643e4616cdc12529c9dc",
+    "src/atr_and_universe.py": "d5ca522b884a70754a319cc2d5eeb0afdea5f3261b355225e4633999e68531e4",
+    "src/paths.py": "35d4c9cc12f9538c0e80e6c5b180e2412efc7e667adb939cf67050bff59d5049",
+    "src/exit_engine.py": "c608deaa6440e7f0a8f8991f8baa68cdb09eff663f7c0d0d4fdcfb70e6d21cff",
+    "src/tick_aggregator.py": "d62aa350c921d7a9bc522f93a9e68d6e09e492fb9478c1c37fdcfd8ea67495c2",
+    "scripts/run_exit_smoke.py": "acb8c06616b963ba5302827d9329a6883305a86f2b15ac14ac8f5218a2a0407d",
+    "scripts/build_bars.py": "af76518f380d495ef99234d930e650f3863e91c05110cae2fc379677015e49f0",
+    "tests/test_atr_and_universe.py": "fdfbe0df825b1279cec672fbf110a6a07852947708e14983ca95ba0f12813d0c",
+    "tests/test_tick_aggregator.py": "6192add40bdc75873a69f5a1911025b363d9e15fe229dd74a4bbbb3194c66202",
+    "tests/test_exit_engine.py": "e2e0c2d988b0da7020cc0c3ba3c25b31e683df91bd2fb672931b8456600feadc",
+    "requirements.txt": "272a291d45fb24e4843bc47150504f24944bbeaf79015015a363d9bab5409bb0",
+    "research/step3_confirmation/study.py": "53820b9d32ae64cafb06c7de4181e1f8482d0342912d47ed07c8105b7a731edf",
+    "research/step3_confirmation/inputs.json": "729f2456b4340cf6ad2396c5b9a49ddd764b82d7b235115b96e635eb2bbe58e2",
+    "research/step3_confirmation/samples.csv": "7dba923639e5f9c9b9e3189d55ea7b6af918a4f6464e8d8e3ebcaf396fc6e639",
+    "research/step3_confirmation/entries.csv": "d250064f0695bf1914ab2281a12280270ef42fc4c31b0673d61924a52adefaa6",
+    "research/datasets/DS-S3-011-001/dataset.json": "060e8c376b7e38ec3de641e313d8fec1fa7235fc86b2750cba4a221518ce3ceb",
+    "research/datasets/DS-S3-011-001/pushes.csv": "5d55582f0b2dcfb69b09a269a5df7aede95c7e25d60b59ecff5927a92a0b0171",
+    "research/datasets/DS-S3-011-001/membership.csv": "21d29a1faecc357bdf3065ffd1acc77660b9b73d3503f5257eca3ff1cf5256a3",
+    "research/datasets/DS-S3-011-002/dataset.json": "a157a17efcb865de2f4547d28394fa86f8ae12cb000e0ba23d6247d23e80f413",
+    "research/datasets/DS-S3-011-002/calendar.csv": "51ddde619eff79e0a154ca23ab09c039cf9edfd9f89bf1bfd72d1ea6efbd7beb",
+    "research/datasets/DS-S3-011-002/cycles.csv": "cc6571458b118e23fe4c6cd701d4ca6bf20274556dd1d0a904e5e99a0f0f31b9",
+    "research/interactive/support-resistance-bands.html": "750bfe08ce8d12a25657df61f106eaf0496702023c9be82ce5da04bd2dde291a",
+    "research/interactive/lc-swing-points.html": "a715ca5051d3dff0a908a365f3d8d4187bf4b6fe91e2da4ecac9ce619ab7bc64",
+    "research/interactive/meal-retest-window.html": "007aa5a0593e8a199438de77785d1346a5bcddf3e9e7ccde7418a2dcac36e8ac"
+  }
+}

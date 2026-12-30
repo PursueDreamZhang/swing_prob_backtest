@@ -1,0 +1,368 @@
+{
+  "id": "DS-S345-001",
+  "type": "历史结果补录",
+  "archived": "2026-12-30",
+  "archived_by": "Codex",
+  "git_base_at_archive": "a52461873c79c6767d655f0a1328da693e12c279",
+  "purpose": "Step 3～5。整理既有试算、规则算例和两套明细的可核对关系。无新行情计算，未建立新实验。",
+  "source": "按 reference_at_archive 指纹定位手册、当前研究和历史输出。行号对应归档时文件。CSV 编码 UTF-8，参数组合与日期按文本读取。",
+  "selection": {
+    "period": "推动确认 20250407 至 20260604，观察最晚 20260605。夜盘先于同一交易日的日盘。均已用于探索。",
+    "sector": "板块试算按板块、交易日、方向分组，无须当时已入池。日盘 282 天，完整共同夜盘 274 天。日盘 09:30 作参照，至 14:45 共 7 根。时段不同的对照不可相加。",
+    "entry": "Step 3 现有 25 组共 16583 条推动、3025 条首次入池。按 entries.csv 取首日首轮，不能接成旧 25 组的后续筛选。主口径使用上一共同收盘，alt_ 改取首根共同收盘作参照。",
+    "micro": "手册原 25 组 58 品种，日线 k、60m k 各 1 至 5。16566 条推动、3017 条首次入池，809 条有一跳空间。六组为 2/4、1/5、1/4、2/5、3/2、3/3。10 万档、障碍 E 与首日观察。历史 43 条按 A 5m k1、B 3m k1、C 3m k2 统计。",
+    "keys": "推动用 inst、sg、B/E 发生日、时刻和价格，pid 只在同一版本内使用。信号用合约、方向、交易日、触发收盘和挂价。去重成交改用成交时刻取代触发收盘。来源组合不计为成交。"
+  },
+  "files": {
+    "research/datasets/DS-S345-001/pressure.csv": "7e99d8eeb188a863f450c69bf71ea5578908c48f7985ab0f909f9425ec9a52c0",
+    "research/datasets/DS-S345-001/reset.csv": "008be030048df21b24db4046b15577524b7820ff54346cc122999373b6b6415d",
+    "research/datasets/DS-S345-001/single_recovery.csv": "4a90a5406381b637f9f4f7ba5ca38ed147f3436e223ff2c50d4f6047528fe3c0",
+    "research/datasets/DS-S345-001/reset_cases.csv": "3bdeb06a2ec655df73db963dcfb587a425c691cbf5c1ed3aad04df4f008fbfaf",
+    "research/datasets/DS-S345-001/pairs.csv": "f3cce7ee290618cfb85b0cf1f15c19d7f50f40e7b02a4c3fcf67933f9e1a1407",
+    "research/datasets/DS-S345-001/sessions.csv": "6b14142951bdf67b410778cefba9ae81fabefb2f81878efe07773c744aaa1e2f",
+    "research/datasets/DS-S345-001/rank.csv": "1cfb30f273199d057bf3ef130c04f7fc5d17391bb4422d1f361cb915485952ff",
+    "research/datasets/DS-S345-001/turn.csv": "2b832b380cd295a8485cc7e84c68db87d61f286664d7cae9ad084f166c2eda28",
+    "research/datasets/DS-S345-001/rebound.csv": "8bebb7f5ef2da5a1031ad61a1a70a1bbd5296a34893bd5026d2ca2d98fa9beac",
+    "research/datasets/DS-S345-001/conflicts.csv": "deec5019c11d939cce04cd2c94d589196e9e08f72b4f502b715c8828dd80bef4",
+    "research/datasets/DS-S345-001/plans.csv": "9fdd72bd1b8b9f6ffb7bedaa9064cad010d667d2583197d218c6c2c7899cfd63",
+    "research/datasets/DS-S345-001/first_cross.csv": "2919738cf0812a225e06ac26fd0d074628ef8ce48ab1c9a3023bf565c377bfc2",
+    "research/datasets/DS-S345-001/same_day.csv": "bd3ad9c20b181e57dfad1772cae05361a686b929884883ce1510cd6fa093c684",
+    "research/datasets/DS-S345-001/point_one.csv": "0c5776c668f53d676326999210d23ab39e93630d3030d59b8d69c14757768a34",
+    "research/datasets/DS-S345-001/patterns.csv": "e03f7427f1689c98cef4242a0779c2d0e5a4b861a826af8796c212d7483569ec",
+    "research/datasets/DS-S345-001/early.csv": "c19f1889a8ec2b2750659a46675ec8f128302af94bd2e678d7da159455ca986e",
+    "research/datasets/DS-S345-001/early_pairs.csv": "ad14b4f13ed8257455f53d45193b967b2f5fe630cebf147a1c7ed770a37652ad",
+    "research/datasets/DS-S345-001/boxes.csv": "98d1a5b491401b851deee148f729c9f028ab924d338bcec65bdf7140339a8964",
+    "research/datasets/DS-S345-001/periods.csv": "4b1a5b057b62ce1363288a01d862f063961a7c60df448c6773bce83483b907ad",
+    "research/datasets/DS-S345-001/duration.csv": "0fd10e37c4a4fc89a49e3bb12777ce6e1b09282ec16cf12b5de7a1d37d23e0b1",
+    "research/datasets/DS-S345-001/windows.csv": "c4ebc13b7a57a580152e0f2fcf8add9a965350d71743297872689bbf4dfe610b",
+    "research/datasets/DS-S345-001/sources.csv": "d6a005eb1dbe4e933e82a34bb539ffe2c583b358cc1a239186fbe50b062c20b3",
+    "research/datasets/DS-S345-001/cross_versions.csv": "129712de84e15007ab8ecb8185655e150ce020c8942ae828ea31f958b0a70393",
+    "research/datasets/DS-S345-001/fills.csv": "9dd14d59a7ff41f6300b5c60a3cbcbba306ec0a8d5b732a0c41741c5f4a46c53"
+  },
+  "tables": {
+    "pressure.csv": {
+      "topics": [
+        "R-S3-001"
+      ],
+      "key": [
+        "首次承压判法"
+      ],
+      "rows": 5,
+      "source": "docs/backtest-parameters.md:553–559",
+      "scope": "橡胶与氯碱建材日盘 1128 组。等双方均确认，在较晚时刻比较领先集合。"
+    },
+    "reset.csv": {
+      "topics": [
+        "R-S3-001"
+      ],
+      "key": [
+        "重置规则"
+      ],
+      "rows": 4,
+      "source": "docs/backtest-parameters.md:569–574",
+      "scope": "全时段可重复重置。首次回试的 669 组每组只计一次，占比分母为当次满足重置的组。"
+    },
+    "single_recovery.csv": {
+      "topics": [
+        "R-S3-001"
+      ],
+      "key": [
+        "只恢复一根的样本"
+      ],
+      "rows": 3,
+      "source": "docs/backtest-parameters.md:580–584",
+      "scope": "恢复仅一根即再次共同承压。格内为过半突破旧极值的组数 / 分组总数。三行日期重叠。"
+    },
+    "reset_cases.csv": {
+      "topics": [
+        "R-S3-001"
+      ],
+      "key": [
+        "交易日"
+      ],
+      "rows": 3,
+      "source": "docs/backtest-parameters.md:590–594",
+      "scope": "日盘做多，价序 NR、RU、BR。保留符合重置却全部破旧低的反例。"
+    },
+    "pairs.csv": {
+      "topics": [
+        "R-S3-002"
+      ],
+      "key": [
+        "首次承压判法"
+      ],
+      "rows": 4,
+      "source": "docs/backtest-parameters.md:610–615",
+      "scope": "仅改首次承压。日盘与夜盘接日盘按板块、方向和交易日计，交易日有重叠。"
+    },
+    "sessions.csv": {
+      "topics": [
+        "R-S3-002"
+      ],
+      "key": [
+        "取样",
+        "限定条件"
+      ],
+      "rows": 18,
+      "source": "docs/backtest-parameters.md:617–641",
+      "scope": "重置可重复，分母留空。夜盘观察固定 V、SH、SA、FG，次日盘加入 UR。SC/UR 两个错误对照分别计算。"
+    },
+    "rank.csv": {
+      "topics": [
+        "R-S3-003"
+      ],
+      "key": [
+        "观察",
+        "对照"
+      ],
+      "rows": 26,
+      "source": "docs/backtest-parameters.md:655–665、727–731",
+      "scope": "日盘。幅度比较使用旧聚合，恢复对照使用新增成交快照。按行取分母，同组可重复。"
+    },
+    "turn.csv": {
+      "topics": [
+        "R-S3-003"
+      ],
+      "key": [
+        "第一根的表现"
+      ],
+      "rows": 6,
+      "source": "docs/backtest-parameters.md:685–692",
+      "scope": "6131 组的 18784 个成员样本，条件可重叠。第一根指首次承压的下一根，之后再看两根。"
+    },
+    "rebound.csv": {
+      "topics": [
+        "R-S3-003"
+      ],
+      "key": [
+        "合约"
+      ],
+      "rows": 3,
+      "source": "docs/backtest-parameters.md:719–723",
+      "scope": "2026-03-27 三胶日盘做多，14:15 极值根至 14:45，N=1。A、F、V 为手册展示精度。"
+    },
+    "conflicts.csv": {
+      "topics": [
+        "R-S3-004"
+      ],
+      "key": [
+        "前者与后者"
+      ],
+      "rows": 6,
+      "source": "docs/backtest-parameters.md:749–756",
+      "scope": "首次全员 N≥1 且至少两人转向有效，2287 组中 1857 组有下一根，双方唯一领先且不同并仍有效。各行重叠，比例不计平局。"
+    },
+    "plans.csv": {
+      "topics": [
+        "R-S4-001"
+      ],
+      "key": [
+        "品种",
+        "挂价"
+      ],
+      "rows": 4,
+      "source": "docs/entry-sop.md:345–355、src/exit_engine.py build_trade_plan",
+      "scope": "预算 5000，边界为假设，止损和目标校验 1 通过、0 失败。调用现有计划函数核对四个示例。"
+    },
+    "first_cross.csv": {
+      "topics": [
+        "R-S5-001"
+      ],
+      "key": [
+        "日线 / 60m"
+      ],
+      "rows": 6,
+      "source": "docs/backtest-parameters.md:786–793",
+      "scope": "六组分别计数。入池后到首穿所在 5m 前收完的根数。后三列在全部静态首穿中逐步核对。"
+    },
+    "same_day.csv": {
+      "topics": [
+        "R-S5-001"
+      ],
+      "key": [
+        "分形组合"
+      ],
+      "rows": 6,
+      "source": "docs/backtest-parameters.md:810–817",
+      "scope": "允许首穿后等新形态。各项变体单独计算。按组合内记录，跨组合不去重。"
+    },
+    "point_one.csv": {
+      "topics": [
+        "R-S5-001"
+      ],
+      "key": [
+        "按顺序检查第一买卖点"
+      ],
+      "rows": 10,
+      "source": "docs/backtest-parameters.md:835–846",
+      "scope": "六组按条件顺序筛选。推动以真实合约、方向、B/E 发生时价去重。"
+    },
+    "patterns.csv": {
+      "topics": [
+        "R-S5-001",
+        "R-S5-002"
+      ],
+      "key": [
+        "单项试验"
+      ],
+      "rows": 9,
+      "source": "docs/backtest-parameters.md:862–872",
+      "scope": "六组，形态、合格按记录，穿价按推动。每项仅变指定条件。"
+    },
+    "early.csv": {
+      "topics": [
+        "R-S5-002"
+      ],
+      "key": [
+        "确认方式"
+      ],
+      "rows": 7,
+      "source": "docs/backtest-parameters.md:902–910",
+      "scope": "各判法首次入池后看满 12 根 5m。仅第四点穿价按推动去重，破折号表示不适用。"
+    },
+    "early_pairs.csv": {
+      "topics": [
+        "R-S5-002"
+      ],
+      "key": [
+        "对照同一组合、同一推动"
+      ],
+      "rows": 3,
+      "source": "docs/backtest-parameters.md:918–922",
+      "scope": "以相同组合与推动对应。按各方案自己的首次入池时刻起算，不可用后来 30m 确认过滤 5m。"
+    },
+    "boxes.csv": {
+      "topics": [
+        "R-S5-002"
+      ],
+      "key": [
+        "第一点画法"
+      ],
+      "rows": 9,
+      "source": "docs/backtest-parameters.md:960–970",
+      "scope": "六组与全 25 组形态及挂价按组合记录，末两列按推动去重。"
+    },
+    "periods.csv": {
+      "topics": [
+        "R-S5-003"
+      ],
+      "key": [
+        "周期与买卖点"
+      ],
+      "rows": 4,
+      "source": "docs/backtest-parameters.md:997–1002",
+      "scope": "旧 25 组的 809 条一跳空间记录。第一和第四点的形态可能重合。"
+    },
+    "duration.csv": {
+      "topics": [
+        "R-S5-003"
+      ],
+      "key": [
+        "对照条件"
+      ],
+      "rows": 7,
+      "source": "docs/backtest-parameters.md:1014–1022",
+      "scope": "每格依次为第一点、第四点、合计，按信号去重。时长对照只改变整理区，分形按各自周期。"
+    },
+    "windows.csv": {
+      "topics": [
+        "R-S3-011",
+        "R-S4-002"
+      ],
+      "key": [
+        "inst",
+        "sg",
+        "b_day",
+        "b_60m_end",
+        "B",
+        "e_day",
+        "e_30m_end",
+        "E"
+      ],
+      "rows": 430,
+      "source": "research/step3_confirmation/entries.csv，按 verify.py 的 windows 提取。",
+      "scope": "首日首轮首次可比。pid 为本版本推动标识。alt_ 为首根仅作参照，空值表示无此观察。move_2 取 -1/0/1。break_own_2 与 break_E_2 为区间内严格突破。room 仅用 10 万档与障碍 E。early_cross 为静态穿价，不能当作发单。"
+    },
+    "sources.csv": {
+      "topics": [
+        "R-S5-003",
+        "R-S5-004"
+      ],
+      "key": [
+        "scheme",
+        "instrument_id",
+        "direction",
+        "entry_date",
+        "signal_time",
+        "entry_price",
+        "pair"
+      ],
+      "rows": 173,
+      "source": "DS-EXIT-001-001/signals.csv 展开 source_pairs，关联 research/step3_confirmation/{entries,signals}.csv，见 verify.py。",
+      "scope": "按来源组合、合约、方向和入池交易日匹配。每条恰有一段当前候选，不证明历史身份。信号原表无 B/E 和在池轮次。first_comparable 可能晚于信号，last_window、signal_status 只取信号时已知信息。fill_id 跨方案可重复。"
+    },
+    "cross_versions.csv": {
+      "topics": [
+        "R-S4-002"
+      ],
+      "key": [
+        "阶段"
+      ],
+      "rows": 2,
+      "source": "旧逐条核对输出和现存 entries.csv。时间为核对输出的 UTC 时间，表中行情为交易日当地时刻。",
+      "scope": "按合约、方向、交易日、穿价时刻、挂价去重。旧输出只作版本依据，不覆盖现有实验。",
+      "historical_output_utc": [
+        "2026-12-29T11:53:05Z",
+        "2026-12-29T11:53:50Z",
+        "2026-12-29T11:55:52Z",
+        "2026-12-29T11:56:01Z",
+        "2026-12-29T11:57:16Z"
+      ]
+    },
+    "fills.csv": {
+      "topics": [
+        "R-S5-003",
+        "R-S5-004"
+      ],
+      "key": [
+        "方案"
+      ],
+      "rows": 3,
+      "source": "output/entry_fills.csv、output/fill_trades.csv、output/breakeven_trades.csv、DS-EXIT-001-001/signals.csv。",
+      "scope": "逐条对照输入、1R 出场结果及四组信号键。按微观方案分别统计，同一成交可重复，禁止跨方案相加算账户。"
+    }
+  },
+  "reference_at_archive": {
+    "docs/backtest-parameters.md": "477691511aa01fdb4021d13ae002dd713787cc581427e3a44d7f5d04deebf82a",
+    "docs/entry-sop.md": "e614640d62724e63b5dad599e6467ade2af506fa134e1b6f945c9b91c18dc65d",
+    "src/exit_engine.py": "c608deaa6440e7f0a8f8991f8baa68cdb09eff663f7c0d0d4fdcfb70e6d21cff",
+    "src/paths.py": "35d4c9cc12f9538c0e80e6c5b180e2412efc7e667adb939cf67050bff59d5049",
+    "config/contract_specs.json": "d0a7d8d526b36b70b1b5c4f7d60de66558d9ea9320fb643e4616cdc12529c9dc",
+    "scripts/run_fill_exits.py": "e32e30c7b02e37cfb9021da0aac6e1a5287561a9e80d95e1dabc3a78720f07c9",
+    "scripts/compare_breakeven.py": "872dcb37d528f694f6d92434695d894966c067cd99a6295c3735ee22779a1b45",
+    "tests/test_fill_exits.py": "fadf6bead94586be056fb73c5e30c7d8ffa3d687efad22aa6697c6bf8d2c0bea",
+    "tests/test_research.py": "1d36d966b0a2168aafedd73dcedf37c1f83de1876b17c83a4914ba9ee1586fb5",
+    "research/datasets/DS-EXIT-001-001/signals.csv": "f01f55ae9c2b986b12d288b99f86c251ccb1e9fd1f71e65d2ad13e3f96b97590",
+    "research/datasets/DS-S012-001/combinations.csv": "e6aebbaa7f2d99446b1755bd50fd1ee75a7ffb36a70b42994f96a6330253fcde",
+    "output/entry_fills.csv": "1e215a5628169bad8ce7b55ad633ecfc12944ebd098a54c2a4be7f6d1f6f6c89",
+    "output/fill_trades.csv": "3835f641e9cafeafad4ae6f907920eca291220ce92e83acb0357013b34e34b13",
+    "output/breakeven_trades.csv": "79b248a57ab0a1ed0d8f188cd3ca932287568958d44cacd54407e35b3b5c5ea2",
+    "research/step3_confirmation/study.py": "53820b9d32ae64cafb06c7de4181e1f8482d0342912d47ed07c8105b7a731edf",
+    "research/step3_confirmation/window.py": "b766b1ff51252c9cab73ebd1cb8974e4e7e8bd89ede429a1d03e1da4e11e63af",
+    "research/step3_confirmation/inputs.json": "729f2456b4340cf6ad2396c5b9a49ddd764b82d7b235115b96e635eb2bbe58e2",
+    "research/step3_confirmation/entries.csv": "d250064f0695bf1914ab2281a12280270ef42fc4c31b0673d61924a52adefaa6",
+    "research/step3_confirmation/signals.csv": "7a09fc88eef2c1158fab8a30758fa1b9b33edfcabea167e5446770d9f5edb7fb",
+    "research/step3_confirmation/mixed.csv": "0a9471c83f8a4a9ff84b6391824b6a17af6c441c92ca0374bf74d35b5b990580",
+    "research/step3_confirmation/samples.csv": "7dba923639e5f9c9b9e3189d55ea7b6af918a4f6464e8d8e3ebcaf396fc6e639",
+    "research/interactive/sector-strength.html": "e6109dbe4e2e3a1478e69be39ea0851ceea18e47fd8e877b6a60d3308bfeaef8",
+    "research/interactive/common-pullback-start.html": "79cb9c7aa70b8d988aafce128d5487fbb46fa436c30d228d7ab65f9fb0997c69",
+    "research/interactive/rubber-pullback-metrics.html": "8503699a0432a1839be1f9268b99f4f5953e2de1471d3f68e71d0b5b140b389f",
+    "research/interactive/rubber-turning-times.html": "fc5d2164c088ce971eb43fec2df85e9bf76aeada163badf1ac9a311ae6fcd7aa",
+    "research/interactive/rubber-rebound-pace.html": "cc11cc0308b37701c8f78cd4338531954231c41d2b06a7cdc3f2160d1e3e64e4",
+    "research/interactive/rubber-strength-conflicts.html": "313a97b8931d5ada8d5cf1fd8373e60cfff837505b6fc2ab560d5de4262b63cb",
+    "research/interactive/meal-retest-window.html": "007aa5a0593e8a199438de77785d1346a5bcddf3e9e7ccde7418a2dcac36e8ac",
+    "research/datasets/DS-S345-001/verify.py": "df466678169d37a25ac86cd30333ee54ec6183278607dd30755d79fedbd84050"
+  },
+  "restore": "保留本目录、所有参考文件及研究索引。独立执行本目录 verify.py 可从项目 CSV 按键重建并核对 windows 和 sources 的每一行，无需原始行情。手册汇总仅有出处和表内口径，无法恢复缺失的选样过程。历史运行保持原位置。",
+  "limits": "完整 25 组的旧推动清单和微观形态生成过程、逐时优选、实际障碍与发撤单记录未找全。候选关联不证明同一推动通过全部条件，不能用已穿价样本评估账户收益。"
+}

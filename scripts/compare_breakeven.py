@@ -30,7 +30,6 @@ def compare(fills: pd.DataFrame) -> pd.DataFrame:
 if __name__ == "__main__":
     fills = pd.read_csv(OUTPUT_REPORT_DIR / "entry_fills.csv", dtype={"entry_date": str})
     comparison = compare(fills)
-    comparison.to_csv(OUTPUT_REPORT_DIR / "breakeven_trades.csv", index=False, encoding="utf-8-sig")
     summary = pd.concat([
         summarize(group).assign(be_rule=rule)
         for rule, group in comparison.groupby("be_rule", sort=False)

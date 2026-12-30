@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>菜粕回试</title><style>
+:root{--background:#fff;--foreground:#182333;--muted-foreground:#57667b;--viz-series-1:#2a65c9;--viz-series-2:#ef842e;--viz-series-3:#3eb774;--viz-series-4:#9455c7;--viz-series-5:#ba4867;--border:#dbe3eb;--green:#15844b;--red:#c53646}
+*{box-sizing:border-box}body{max-width:920px;margin:auto;padding:clamp(12px,3vw,34px);font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--foreground);background:white}h1,h3,p{margin:0}h1{font-size:24px}h3{font-size:18px}small,.text-muted{color:var(--muted-foreground)}.text-small,small{font-size:13px}.viz-row,.viz-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button,select{background:white;border:1px solid var(--border);border-radius:20px;padding:7px 14px;color:inherit;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#1764cf;color:white;border-color:#1764cf}button:hover{border-color:#1764cf}.form-range{width:100%}input{accent-color:#1764cf}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--border)}.text-end{text-align:right}figure{margin:0}svg{font-family:inherit}a{color:#155cb0}main{display:grid;gap:12px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr))}main a{border:1px solid var(--border);border-radius:12px;padding:16px;text-decoration:none;display:grid;gap:4px}main a:hover{background:#f2f7ff}main b{font-size:17px}main span{color:var(--foreground);font-size:14px}footer{margin-top:24px;border-top:1px solid var(--border);padding-top:12px;font-size:13px;color:var(--muted-foreground)}@media(max-width:520px){td,th{font-size:12px;padding:6px 2px}.table{overflow-wrap:anywhere}button{font-size:14px;padding:6px 10px}.text-small{font-size:12px}}
+</style><body>
+<div id="meal-rm2509-retest">
+  <style>
+    #meal-rm2509-retest{display:grid;gap:10px;min-width:0}
+    #meal-rm2509-retest .rm-title{padding-inline-end:74px}
+    #meal-rm2509-retest .rm-canvas{display:block;width:100%;height:248px}
+    #meal-rm2509-retest .rm-reading{display:flex;gap:4px 15px;align-items:baseline;flex-wrap:wrap}
+    #meal-rm2509-retest .rm-line{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;align-items:baseline}
+    #meal-rm2509-retest .rm-key{display:inline-block;width:18px;border-top:2px solid var(--viz-series-1);vertical-align:middle;margin-right:7px}
+    #meal-rm2509-retest .rm-key2{border-top:2px dashed var(--viz-series-2)}
+  </style>
+  <div class="rm-title">
+    <h3>菜粕 RM2509 的两道高点</h3>
+    <div class="text-small text-muted">2025 年 5 月 21 日 · 做空 · 30m · 元/吨</div>
+  </div>
+  <div class="rm-reading tabular-nums">
+    <label class="form-label" for="rm2509-point">回放至 <strong id="rm-clock"></strong></label>
+    <span id="rm-values" class="text-small"></span>
+  </div>
+  <input type="range" class="form-range" min="0" max="6" value="2" step="1" id="rm2509-point">
+  <svg class="rm-canvas" role="img" aria-label="菜粕日盘已收盘的三十分钟 K 线与两道高点"></svg>
+  <div class="rm-line tabular-nums" aria-live="polite">
+    <span><i class="rm-key"></i>Step 2</span><span id="rm-pool"></span>
+    <span><i class="rm-key rm-key2"></i>Step 3</span><span id="rm-proof"></span>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("meal-rm2509-retest");
+  const el = name => root.querySelector(name);
+  const svg = el(".rm-canvas");
+  const input = el("#rm2509-point");
+  const rows = [
+    ["09:30",2514,2516,2501,2502],
+    ["10:00",2502,2516,2496,2511],
+    ["10:45",2511,2531,2507,2529],
+    ["11:15",2529,2538,2528,2534],
+    ["13:45",2533,2543,2529,2540],
+    ["14:15",2540,2543,2536,2540],
+    ["14:45",2540,2559,2535,2551]
+  ];
+  const proof = [
+    "旧窗口已确认滞涨，等待共同回试",
+    "菜粕守住，豆二破高 · 新窗口转向待确认",
+    "最高 2531，已破旧高 · 本次优势失效",
+    "旧高已破 · 新窗口转向未确认",
+    "旧高已破 · 新窗口转向未确认",
+    "旧高已破 · 新窗口转向未确认",
+    "本次优势已失效"
+  ];
+  const draw = () => {
+    const k = input.valueAsNumber;
+    const time = rows[k][0];
+    const quote = ([t,o,h,l,c]) => "开 "+o+"　高 "+h+"　低 "+l+"　收 "+c;
+    input.setAttribute("aria-valuetext",time);
+    el("#rm-clock").textContent = time;
+    el("#rm-values").textContent = quote(rows[k]);
+    el("#rm-pool").textContent = k===6 ? "14:39:45 触及起点 2548，移出观察池" : "仍在观察池 · 反弹高点 2547 未破";
+    el("#rm-proof").textContent = proof[k];
+    const width = svg.getBoundingClientRect().width;
+    if (!width) return;
+    const small = width < 470;
+    const left=35, end=width-(small?83:102), slot=(end-left)/rows.length;
+    const x = i => left+(i+.5)*slot;
+    const y = v => 216-(v-2490)*2.78;
+    const fg="var(--foreground)", muted="var(--muted-foreground)";
+    const one="var(--viz-series-1)", two="var(--viz-series-2)";
+    svg.replaceChildren();
+    svg.setAttribute("aria-label", time+" 收盘，"+quote(rows[k])+"。"+el("#rm-pool").textContent+"。"+proof[k]);
+    function add(tag,attrs,text,host=svg){
+      const e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+      for (const [name,value] of Object.entries(attrs)) e.setAttribute(name,value);
+      if(text!==undefined)e.textContent=text;
+      host.appendChild(e);
+      return e;
+    }
+    function label(x0,y0,txt,color,anchor="middle",bold=false) {
+      add("text",{x:x0,y:y0,fill:color,"font-size":small?11:12,"font-weight":bold?600:400,"text-anchor":anchor},txt);
+    }
+    add("rect",{x:left+k*slot+1,width:slot-2,y:10,height:206,fill:fg,opacity:0.055,rx:5,"pointer-events":"none"});
+    for(const v of [2490,2510,2530,2550,2560]){
+      label(left-6,y(v)+4,v,muted,"end");
+      add("line",{x1:left,x2:end,y1:y(v),y2:y(v),stroke:"var(--border)","stroke-dasharray":"2 4","pointer-events":"none"});
+    }
+    for (const [v,name,col,dash] of [[2547,"自身反弹高点",one,"none"],[2527,"回试旧高",two,"5 3"]]){
+      add("line",{x1:left,x2:end+1,y1:y(v),y2:y(v),stroke:col,"stroke-width":1.6,"stroke-dasharray":dash,"pointer-events":"none"});
+      label(end+8,y(v)-2,name,fg,"start");
+      label(end+8,y(v)+14,v,col,"start",true);
+    }
+    rows.forEach((r,i)=>{
+      const [t,o,h,l,c]=r;
+      if(!small || i===k || (i%2===0 && Math.abs(i-k)>1)) label(x(i),236,t,i===k?fg:muted,"middle",i===k);
+      if(i>k)return;
+      const col=c>o?"var(--red)":c<o?"var(--green)":fg;
+      const g=add("g",{"data-tooltip":t+" · "+quote(r)+" 元/吨"});
+      add("line",{x1:x(i),x2:x(i),y1:y(h),y2:y(l),stroke:col,"stroke-width":1.5},undefined,g);
+      const body=Math.min(24,slot*.5);
+      add("rect",{x:x(i)-body/2,y:Math.min(y(o),y(c)),width:body,height:Math.max(1.7,Math.abs(y(o)-y(c))),fill:col},undefined,g);
+      if(i===k)label(x(i),Math.abs(h-2547)<6 ? y(2547)-7 : y(h)-7,h,fg,"middle",true);
+    });
+  };
+  function restore(state){
+    const val=state?.modelContent?.time;
+    const pos=rows.findIndex(r=>r[0]===val);
+    input.value=String(pos<0?2:pos);
+    draw();
+  }
+  input.addEventListener("input",draw);
+
+  
+  restore(null);
+  new ResizeObserver(draw).observe(svg);
+})();
+</script>
+
+</body></html>

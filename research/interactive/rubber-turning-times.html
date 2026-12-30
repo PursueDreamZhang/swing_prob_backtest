@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>转向时间</title><style>
+:root{--background:#fff;--foreground:#182333;--muted-foreground:#57667b;--viz-series-1:#2a65c9;--viz-series-2:#ef842e;--viz-series-3:#3eb774;--viz-series-4:#9455c7;--viz-series-5:#ba4867;--border:#dbe3eb;--green:#15844b;--red:#c53646}
+*{box-sizing:border-box}body{max-width:920px;margin:auto;padding:clamp(12px,3vw,34px);font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--foreground);background:white}h1,h3,p{margin:0}h1{font-size:24px}h3{font-size:18px}small,.text-muted{color:var(--muted-foreground)}.text-small,small{font-size:13px}.viz-row,.viz-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}button,select{background:white;border:1px solid var(--border);border-radius:20px;padding:7px 14px;color:inherit;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#1764cf;color:white;border-color:#1764cf}button:hover{border-color:#1764cf}.form-range{width:100%}input{accent-color:#1764cf}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid var(--border)}.text-end{text-align:right}figure{margin:0}svg{font-family:inherit}a{color:#155cb0}main{display:grid;gap:12px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr))}main a{border:1px solid var(--border);border-radius:12px;padding:16px;text-decoration:none;display:grid;gap:4px}main a:hover{background:#f2f7ff}main b{font-size:17px}main span{color:var(--foreground);font-size:14px}footer{margin-top:24px;border-top:1px solid var(--border);padding-top:12px;font-size:13px;color:var(--muted-foreground)}@media(max-width:520px){td,th{font-size:12px;padding:6px 2px}.table{overflow-wrap:anywhere}button{font-size:14px;padding:6px 10px}.text-small{font-size:12px}}
+</style><body>
+<div id="rubber-turn-30" style="display:grid;grid-template-columns:minmax(0,1fr);gap:1em">
+  <div style="padding-inline-end:90px">
+    <h3>三胶 · 30 分钟转向回放</h3>
+    <div class="text-small tabular-nums" id="turn-base"></div>
+  </div>
+  <div class="viz-row" role="group" aria-label="交易日和观察方向">
+    <button type="button" data-day="2025-05-27" class="btn" aria-pressed="true">5 月 27 日 · 止跌</button>
+    <button type="button" data-day="2025-09-25" class="btn" aria-pressed="false">9 月 25 日 · 滞涨</button>
+  </div>
+  <label class="form-label">观察到 <span class="tabular-nums" id="turn-now"></span>
+    <input class="form-range" type="range" min="0" max="6" value="4" step="1" aria-label="已收盘的共同 30 分钟 K 线">
+  </label>
+  <div aria-live="polite" class="tabular-nums">
+    <div class="viz-row">
+      <h3 id="turn-result"></h3>
+      <span class="text-small" id="turn-lag"></span>
+    </div>
+    <table class="table table-sm" aria-label="各合约收盘、极值与当前有效确认时刻">
+      <thead>
+        <tr>
+          <th scope="col">合约<br><span class="text-small">收盘价</span></th>
+          <th scope="col" class="text-end"><span id="turn-ext"></span><br><span class="text-small">发生时间</span></th>
+          <th scope="col" class="text-end">转向价<br><span id="turn-rule" class="text-small"></span></th>
+          <th scope="col" class="text-end">有效确认<br><span class="text-small">极值后耗时</span></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+<script>
+(() => {
+  const root=document.getElementById("rubber-turn-30")
+  const field=id=>document.getElementById("turn-"+id)
+  const buttons=[...root.querySelectorAll("button[data-day]")]
+  const cursor=root.querySelector("input")
+  const body=root.querySelector("tbody")
+  const quotes={
+    "2025-05-27":{
+      anchor:"21:30",dir:1,initial:4,
+      times:["22:00","22:30","23:00","09:30","10:00","10:45","11:15"],
+      contracts:{
+        BR2507:[[11535,11520,11580],[11575,11525,11595],[11570,11565,11605],[11580,11550,11605],[11575,11525,11605],[11580,11520,11625],[11605,11570,11645]],
+        RU2509:[[14385,14370,14405],[14375,14370,14400],[14375,14355,14395],[14375,14350,14385],[14395,14365,14400],[14420,14375,14460],[14495,14410,14530]],
+        NR2507:[[12700,12660,12720],[12705,12695,12730],[12735,12680,12745],[12725,12690,12735],[12760,12715,12760],[12805,12735,12860],[12990,12805,13025]]
+      }
+    },
+    "2025-09-25":{
+      anchor:"22:00",dir:-1,initial:5,
+      times:["22:30","23:00","09:30","10:00","10:45","11:15","13:45","14:15"],
+      contracts:{
+        BR2511:[[11555,11520,11555],[11550,11540,11570],[11555,11515,11570],[11595,11545,11595],[11595,11575,11615],[11580,11575,11620],[11565,11540,11585],[11545,11535,11565]],
+        RU2601:[[15670,15620,15675],[15690,15655,15725],[15645,15615,15695],[15650,15630,15665],[15665,15635,15685],[15620,15605,15680],[15595,15565,15640],[15590,15575,15615]],
+        NR2511:[[12505,12460,12510],[12530,12480,12560],[12505,12470,12535],[12515,12490,12525],[12540,12495,12545],[12490,12480,12550],[12480,12450,12515],[12450,12445,12480]]
+      }
+    }
+  }
+  let day
+  function cell(row,value,detail,header=false){
+    const node=document.createElement(header?"th":"td")
+    if(header)node.scope="row"
+    else node.className="text-end"
+    node.textContent=String(value)
+    const line=document.createElement("div")
+    line.className="text-small text-muted"
+    line.textContent=String(detail)
+    node.append(line)
+    row.append(node)
+  }
+  function draw(save){
+    const {anchor,dir,times,contracts}=quotes[day]
+    const t=Number(cursor.value)
+    const low=dir===1?1:2
+    const last=times[t]
+    const current=(last>="21:00"?"夜盘 ":"日盘 ")+last
+    cursor.setAttribute("aria-valuetext",current)
+    field("base").textContent=day+" 交易日 · 共同起点 "+anchor
+    field("now").textContent=current
+    field("ext").textContent=dir===1?"最低价":"最高价"
+    field("rule").textContent=dir===1?"收盘须高于":"收盘须低于"
+    buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.day===day)))
+    body.replaceChildren()
+    const ready=[]
+    for(const [code,seq] of Object.entries(contracts)){
+      let pivot=0,run=-1,first=-1
+      for(let j=1;j<=t;j++){
+        if((seq[j][low]-seq[pivot][low])*dir<0){
+          pivot=j
+          first=-1
+          run=-1
+        }else if((seq[j][0]-seq[pivot][3-low])*dir>0){
+          if(first<0)first=j
+          if(run<0)run=j
+        }else run=-1
+      }
+      const limit=seq[pivot][3-low]
+      const row=document.createElement("tr")
+      cell(row,code,seq[t][0],true)
+      cell(row,seq[pivot][low],times[pivot])
+      const status=pivot===t?"极值当根":seq[t][0]===limit?"恰好相等":run>=0?"已越过":"未越过"
+      cell(row,limit,status)
+      if(run<0){
+        cell(row,first<0?"待确认":"已中断",first<0?"—":"曾于 "+times[first])
+      }else{
+        cell(row,times[run],(first<run?"重计 · ":"")+(run-pivot)+" 根")
+        ready.push({code,run,lag:run-pivot})
+      }
+      body.append(row)
+    }
+    const best=key=>ready.filter(r=>r[key]===Math.min(...ready.map(s=>s[key]))).map(r=>r.code).join("、")
+    field("result").textContent=ready.length?"最早有效确认 · "+best("run"):"当前无人确认"
+    field("lag").textContent=ready.length>1?"耗时最短 · "+best("lag"):""
+  }
+  function select(state,save){
+    day=buttons.some(b=>b.dataset.day===state?.day)?state.day:"2025-05-27"
+    const data=quotes[day]
+    const ix=data.times.indexOf(state?.until)
+    cursor.max=String(data.times.length-1)
+    cursor.value=String(ix<0?data.initial:ix)
+    draw(save)
+  }
+  function restore(state){select(state?.modelContent??state,false)}
+  buttons.forEach(b=>b.addEventListener("click",()=>select({day:b.dataset.day},true)))
+  cursor.addEventListener("input",()=>draw(false))
+  cursor.addEventListener("change",()=>draw(true))
+  
+  restore(null)
+})()
+</script>
+
+</body></html>
