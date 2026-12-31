@@ -2,7 +2,7 @@
 
 老雕「回转波段概率交易系统」回测底座与数据聚合工具。
 
-接手已有研究请先看[研究索引](research/README.md)、[交接规范](research/GUIDE.md)和[离线交互图册](research/interactive/index.html)。在项目根执行 `.venv/bin/python -B -m research.manage check` 可只读核验档案。
+接手已有研究请从下方的只读命令定位原件，再看[研究索引](research/README.md)、[交接规范](research/GUIDE.md)和[离线交互图册](research/interactive/index.html)。离线首页是生成时的快照，可能没有最新实验。
 
 ## 目录结构
 
@@ -20,8 +20,10 @@
 
 ```bash
 python3.13 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements-research.txt
 ```
+
+研究依赖包括原 `requirements.txt`。只用回测和原有实验命令时，可单独安装 `requirements.txt`。如果用 uv 创建环境且没有 pip，可执行 `uv pip install --python .venv/bin/python -r requirements-research.txt`。
 
 冻结研究可直接复算。聚合、从原始行情重建或运行完整回测还需外部数据。原机沿用 [src/paths.py](src/paths.py) 中的默认目录，迁移时在当前终端设置实际路径。
 
@@ -29,6 +31,21 @@ python3.13 -m venv .venv
 export SWING_RAW_DATA_ROOT="/path/to/raw"      # 含 1d_futures、tick2011-2025、tick2026
 export SWING_OUTPUT_DATA_DIR="/path/to/data"  # 含 meta、bars
 ```
+
+## 研究交接与核对
+
+在仓库根运行。三个入口默认输出 Markdown，末尾加 `--format json` 便于脚本读取。均不写研究文件，不启动回测。
+
+```bash
+PY=.venv/bin/python
+"$PY" -B -m research.library handoff '继续研究 Step 3 的板块转向确认问题'
+"$PY" -B -m research.library handoff R-S3-011 --format json
+"$PY" -B -m research.library doctor
+"$PY" -B -m research.library impact research/step3_confirmation/entries.csv
+"$PY" -B -m research.library impact D-S3-003
+```
+
+`doctor` 默认以 HEAD 对照工作区。核查历史删除时加 `--base` 和此前可信提交号，例如 `--base d99205c` 可对照首批档案。缺少可信基准时，现有文件仍可查，历史是否完整无法判定。只检查已有实验输出可继续使用 `research.manage check`。
 
 ## 常用命令
 
