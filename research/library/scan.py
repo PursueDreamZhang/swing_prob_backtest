@@ -21,8 +21,14 @@ class Catalog:
         self.runs = {}
         self.collisions = {}
         self.issues = []
+        self.required = set()
         self.coverage = {}
         self.drift = {}
+        self.changes = []
+        self.reviews = []
+        self.work = []
+        self.usage = []
+        self.decision_groups = {}
         self.base_commit = None
         self._digests = {}
 
@@ -154,3 +160,24 @@ def scan(root):
     for eid, spec in c.experiments.items():
         _runs(c, eid, spec)
     return c
+
+
+def records(c, folder, validate, *, by_topic=True):
+    """补充记录逐份校验，保留记录路径，与引用的证据路径分开。"""
+    pattern = "*/*.json" if by_topic else "*.json"
+    for file in sorted((c.root / "research" / folder).glob(pattern)):
+        rel = file.relative_to(c.root).as_posix()
+        owner = file.parent.name if by_topic else file.stem
+        c.required.add(rel)
+        try:
+            row = load_json(c.resolve(rel))
+            if by_topic:
+                if owner not in c.topics or row.get("topic_id", owner) != owner:
+                    raise ValueError("专题不存在或与目录不一致")
+                row["topic_id"] = owner
+            row["record"] = rel
+            validate(c, row)
+        except BAD_RECORD as exc:
+            c.invalid(owner, rel, exc)
+            continue
+        yield row

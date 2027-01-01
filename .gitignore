@@ -5,3 +5,6 @@ __pycache__/
 /output/*
 !/output/*.csv
 .venv/
+/research/.sync/
+/research/experiments/E-*/.pending/
+/research/experiments/E-*/.publish.lock

@@ -5,7 +5,7 @@ import re
 from datetime import date
 from pathlib import PurePosixPath
 
-from research.core import rows, sha
+from .adapters import describe
 
 STATES = ("research_status", "decision_status", "implementation_status", "reproduction", "effect_validation")
 UNKNOWN = "未记录"
@@ -108,6 +108,7 @@ def related(c, topic_id) -> set[str]:
     t = c.topics[topic_id]
     experiments = _experiment_ids(c, topic_id)
     keys = {topic_id, t["path"], *experiments}
+    keys.update(k for k, d in c.decisions.items() if topic_id in d["topics"])
     for group in t["depends_on"].values():
         keys.update(group)
     for eid in experiments:
@@ -120,51 +121,6 @@ def related(c, topic_id) -> set[str]:
             keys.add(doc["path"])
     keys.update(table["path"] for table in _tables(c, topic_id))
     return keys
-
-
-def _extra_confirmations(c, base, run):
-    """二版 extra 只存身份，需在对应时间查实际转向，不能默认新增的全已确认。"""
-    timeline = f"{base}/timeline.csv"
-    try:
-        raw = c.resolve(timeline).read_bytes()
-    except (OSError, ValueError):
-        return None
-    if sha(raw) != run["outputs"].get("timeline.csv"):
-        return None
-    states = {(r["push"], r["stamp"], r["cycle"]): r["state"] for r in rows(raw)}
-    return sum(states[r["push"], r["stamp"], r["cycle"]] == "confirmed" for r in run["summary"]["extra"])
-
-
-def _metrics(c, exp, run, base):
-    summary = run["summary"]
-    engine = exp.get("engine")
-    selection = exp.get("selection", {})
-    if engine == "step3_confirmation":
-        k = selection["fractal_k"]
-        n, m = summary["first_interval"], summary["all_intervals"]
-        a = summary["outcomes"]
-        yes = a["immediate"]
-        notes = [f"{k}/{k} 首日首轮等待 {n} − {yes} = {n - yes} 段，"
-                 f"其中 {a['later']} 段随后确认，{a['censored']} 段观察结束仍未确认。"]
-        added = _extra_confirmations(c, base, run)
-        if added is None:
-            notes.append("跨日与再入池的 timeline.csv 缺失或版本不符，未计算等待数。")
-        else:
-            notes.append(f"包含跨日与再入池时等待 {m} − {yes + added} = {m - yes - added} 段。")
-        return notes
-    if engine == "step3_cases":
-        a = summary["pool"]
-        waiting = a["later"] + a["left"] + a["day_end"]
-        count = len(selection["daily_k"]) * len(selection["hourly_k"])
-        return [f"{count} 组按推动去重后 {a['now'] + waiting} 段，首次可比已确认 {a['now']} 段。"
-                f"其余 {waiting} 段中，{a['later']} 段随后确认、{a['left']} 段先离池、"
-                f"{a['day_end']} 段至日终未确认。",
-                f"同板块分歧另按 {summary['days']} 日、{summary['slot_count']} 个时点、"
-                f"{summary['unique_pairs']} 个配对统计。不同口径存在重叠，不能相加或视为交易笔数。"]
-    if engine == "breakeven":
-        a = summary["controls"]
-        return [f"{a['signals']} 条方案记录，{a['fills']} 笔去重模拟成交，{a['scenarios']} 条出场对照。"]
-    return []
 
 
 def _evidence(c, exp):
@@ -182,7 +138,7 @@ def _evidence(c, exp):
             record["metrics"] = ["该次运行核验未通过，暂不引用数值。"]
         elif not run.get("comparison") and not exp["sealed"]:
             try:
-                record["metrics"] = _metrics(c, exp, run, base)
+                record["metrics"] = describe(c, exp, run, base)
             except (KeyError, ValueError, TypeError, OSError, csv.Error):
                 record["metrics"] = ["明细或汇总不足，需核对原运行。"]
             record["links"] = {name: f"{base}/{name}" for name in run["outputs"]
@@ -213,17 +169,30 @@ def handoff(c, query: str) -> dict:
                 "candidates": [_topic_header(c.topics[k]) for k in candidates]}
     t = c.topics[key]
     experiments = _experiment_ids(c, key)
+    scope_keys = related(c, key)
     result = {
         "matched": True, "topic": _topic_header(t), "states": {k: t[k] for k in STATES},
+        "decision_groups": c.decision_groups.get(key, {}),
+        "reviews": [r for r in c.reviews if r["topic_id"] == key or r["subject"] in scope_keys],
+        "work": [r for r in c.work if r["topic_id"] == key],
+        "usage": [r for r in c.usage if r.get("experiment_id") in experiments
+                  or r.get("dataset_id") in scope_keys],
+        "changes": [r for r in c.changes if r["subject"] in scope_keys],
         "decisions": [], "experiments": [], "evidence": [], "sample_usage": [],
         "tables": list(_tables(c, key)), "theory": t["depends_on"]["theory"], "candidates": [],
         "related": [_topic_header(other) for tid, other in c.topics.items()
                     if tid != key and set(experiments).intersection(other["experiments"])],
         **_notes(t),
     }
-    if any(x["subject"] == key and x["code"] == "UNSUPPORTED_ADOPTION" for x in c.issues):
+    codes = {x["code"] for x in c.issues if x["subject"] == key}
+    if "REPRODUCTION_UNVERIFIED" in codes:
+        result["states"]["reproduction"] = "独立复现待核实"
+    if codes & {"UNSUPPORTED_ADOPTION", "DECISION_STATE"}:
         result["states"]["decision_status"] = "采纳依据待核实"
-    for did in t["depends_on"]["decision"]:
+    if result["decision_groups"].get("conflicts"):
+        result["states"]["decision_status"] = "决定冲突待核对"
+    for did in dict.fromkeys([*t["depends_on"]["decision"],
+                             *(did for did, d in c.decisions.items() if key in d["topics"])]):
         d = c.decisions.get(did)
         if not d or did in c.collisions:
             result["decisions"].append({"id": did, "status": "未能唯一定位"})
@@ -231,7 +200,9 @@ def handoff(c, query: str) -> dict:
         scope = next((_plain(x).removeprefix("适用范围。").strip() for x in d["body"].splitlines()
                       if x.startswith("**适用范围。**")), UNKNOWN)
         result["decisions"].append({"id": did, "title": d["title"], "status": d["status"],
-                                    "scope": scope, "path": d["path"]})
+                                    "scope": scope, "path": d["path"], "decision_type": d.get("decision_type"),
+                                    "applies_to": d.get("applies_to", []), "supersedes": d.get("supersedes", []),
+                                    "effective_refs": d.get("effective_refs", [])})
     for eid in experiments:
         e = c.experiments.get(eid)
         if not e or eid in c.collisions:
@@ -301,16 +272,54 @@ def render(result) -> str:
         *(f"**{label}**　{result[k]}" for label, k in (("完成条件", "done_when"), ("依据", "basis")) if k in result),
         "## 反例与限制", "", *("- " + x for x in result["limitations"]), "", "## 相关决定与适用范围", "",
     ]
+    labels = {"active": "本题生效", "superseded": "已被替代", "conflicts": "范围冲突",
+              "schedule": "仅验证安排", "pending": "待同步", "references": "关联参考"}
+    kinds = {did: labels[group] for group, ids in result["decision_groups"].items() for did in ids}
     for d in result["decisions"]:
         label = f"[{d['id']}]({d['path']})" if d.get("path") else d["id"]
-        lines.append(f"- {label}　{d['status']}。{d.get('scope', '')}")
+        note = kinds.get(d["id"], d["status"]) if d["status"] == "已生效" else d["status"]
+        lines.append(f"- {label}　{note}。{d.get('scope', '')}")
     if not result["decisions"]:
         lines.append("本题未登记决定依赖。")
     lines += ["", " · ".join(f"[{PurePosixPath(p).name}]({p})" for p in result["theory"])]
+    if result["work"]:
+        lines += ["", "## 协作交接", ""]
+        for r in result["work"]:
+            status = f"已由 {r['resolved_by']} 合并" if r.get("resolved_by") else r["status"]
+            todo = "" if r.get("resolved_by") else r.get("next") or ""
+            lines.append(f"- [{r['owner']}]({r['record']}) · {status} · {r['goal']}　"
+                         f"[上次依据]({r['last_handoff']})　{'、'.join(r['experiments'])}　{todo}")
+    if result["reviews"]:
+        lines += ["", "## 版本复核", ""]
+        for r in result["reviews"]:
+            if r.get("kind") == "reproduction":
+                lines.append(f"- [{r['subject']}]({r['record']}) · 独立复现 · {r['executor']} · "
+                             f"{r['baseline_run']} → {r['reproduction_run']}。{r['limitations']}")
+                continue
+            label = "已处理" if r.get("resolved") else "已闭合" if r["closed"] else "未闭合" if r["valid"] else "证据失效"
+            lines.append(f"- [{r['subject']}]({r['record']}) · {r['role']} · {r['path']}　"
+                         f"{r['before_digest'][:10]} → {r['after_digest'][:10]}　"
+                         f"{r['reviewer']} · {r['method']} · {r['outcome']} · {label}。{r['limitations']}")
+        for change in result["changes"]:
+            if change["reviews"] and change.get("status"):
+                lines.append(f"- {change['path']} · {change['status']}")
     if result["experiments"]:
         lines += ["", "## 既有实验和运行", "", *_experiments(result)]
     if {e.get("engine") for e in result["experiments"]} >= {"step3_cases", "step3_confirmation"}:
         lines += ["3/3 与跨组样本存在重叠。这里的 A/B/C 表示转向处理顺序，出场试点的同名字母表示微观入场方案。"]
+    if result["usage"]:
+        lines += ["", "## 样本用途与核对", ""]
+        for r in result["usage"]:
+            parts = [f"[{r['dataset_id']}]({r['record']})", r["purpose"], r["eligibility"]]
+            if r.get("distinct_keys") is not None:
+                parts.append(f"去重推动 {r['distinct_keys']} 段")
+            if r.get("distinct_fills") is not None:
+                parts.append(f"去重成交 {r['distinct_fills']} 笔")
+            if r.get("calibration"):
+                parts.append(r["calibration"])
+            for hit in r.get("matches", []):
+                parts.append(f"[命中 {hit['count']} 项]({hit['path']})")
+            lines.append("- " + " · ".join(parts))
     if result["tables"]:
         lines += ["", "## 补录资料", ""]
         lines.extend(f"- [{row['dataset']} / {row['name']}]({row['path']})" for row in result["tables"])

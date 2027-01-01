@@ -51,6 +51,8 @@ def _inventory(c, tree):
                 owners[name].add(eid)
                 if parts[3] == "archive.json":
                     manifests.append(name)
+        elif parts[1] in {"reviews", "usage"} and name.endswith(".json"):
+            owners[name].add(parts[2])
         elif parts[1] == "datasets" and name.endswith("/dataset.json"):
             manifests.append(name)
             owners[name].add(parts[2])

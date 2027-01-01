@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "input_digest": "c4e227280e9ff493b936f07bb753ad8c8c9fc3e831d0bc9b4b0c24b61cbbc919",
+  "outputs": {
+    "research/README.md": "32c2aac5bd9b48cfd208596cb61e759295f46e30c5a774a1ede0f0336a9a6bdc",
+    "research/index.html": "b08b8fe65fa31e3f46525d97be3e9dfef5d96e05a35fbaff625ca17214f44988",
+    "research/interactive/index.html": "9b2b6ad658b164e300655cf1ebb0f9e679a606dddf832bd4a95b8164b50b6c03"
+  }
+}

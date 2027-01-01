@@ -2,6 +2,38 @@
 
 [打开研究首页](index.html) · [交互图册](interactive/index.html) · [研究管理规范](GUIDE.md) · [当前入场 SOP](../docs/entry-sop.md) · [策略原理](../docs/strategy-logic.md) · [回测参数手册](../docs/backtest-parameters.md) · [数据模型](../docs/data-model.md)
 
+<!-- catalog:start -->
+## 研究目录
+
+23 个专题 · 11 条决定 · 4 个实验 · 8 次运行 · [交互图册（12）](interactive/index.html)
+
+| 专题 | 决定状态 | 实验与运行次数 |
+|---|---|---|
+| [R-S0-001　盘前可用哪个合约，哪一天的波动率可以用？](topics/step-0/R-S0-001-market-calendar.md) | 用户采纳 | — |
+| [R-S0-002　收盘相同，为什么转向时刻仍可能不同？](topics/step-0/R-S0-002-trade-snapshots.md) | 未决定 | — |
+| [R-S0-003　权益跨档后，次日预算和手数怎样确定？](topics/step-0/R-S0-003-capital-sizing.md) | 用户采纳 | — |
+| [R-S0-004　已选中一个品种，账户是否还能发单？](topics/step-0/R-S0-004-account-occupancy.md) | 用户采纳 | — |
+| [R-S1-001　日线方向何时暂停，区间与趋势冲突时听谁的？](topics/step-1/R-S1-001-daily-direction.md) | 未决定 | — |
+| [R-S1-002　缩短确认等待，看到的是同一段推动吗？](topics/step-1/R-S1-002-swing-identity.md) | 未决定 | — |
+| [R-S1-003　2/4、1/5 和 3/3 的机会差在哪里？](topics/step-1/R-S1-003-fractal-grid.md) | 未决定 | — |
+| [R-S2-001　支撑压力带改变的是触带还是失效？](topics/step-2/R-S2-001-support-resistance.md) | 用户采纳 | — |
+| [R-S2-002　触带后多等一根 30m，能过滤掉什么？](topics/step-2/R-S2-002-close-turn.md) | 用户采纳 | — |
+| [R-S2-003　什么情况下结束旧推动，什么进度可以带到次日？](topics/step-2/R-S2-003-pool-lifetime.md) | 用户采纳 | [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) |
+| [R-S2-004　哪些条件只适合提醒，哪些会排除有效观察？](topics/step-2/R-S2-004-pullback-alerts.md) | 未决定 | — |
+| [R-S3-001　板块何时开始比较，恢复一根后要不要换起点？](topics/step-3/R-S3-001-common-window.md) | 用户采纳 | — |
+| [R-S3-002　只剩部分成员交易时，哪个收盘还能用来比较？](topics/step-3/R-S3-002-sessions.md) | 用户采纳 | — |
+| [R-S3-003　谁先转向、谁回调浅、谁还在继续恢复？](topics/step-3/R-S3-003-strength.md) | 用户采纳 | — |
+| [R-S3-004　回试、转向、深浅和恢复指向不同品种时怎样取舍？](topics/step-3/R-S3-004-priority.md) | 用户采纳 | [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) · [E-S3-011-003 × 2](experiments/E-S3-011-003/experiment.json) |
+| [R-S3-011　已经入池，还要等板块窗口再次确认转向吗](topics/step-3/R-S3-011-turn-confirmation.md) | 未决定 | [E-S3-011-001 × 2](experiments/E-S3-011-001/experiment.json) · [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) · [E-S3-011-003 × 2](experiments/E-S3-011-003/experiment.json) |
+| [R-S4-001　哪些挂价能同时放下止损和 2R 目标？](topics/step-4/R-S4-001-price-space.md) | 未决定 | — |
+| [R-S4-002　等待板块转向期间，有多少合格报价被提前穿过？](topics/step-4/R-S4-002-static-crossing.md) | 未决定 | [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) |
+| [R-S5-001　静态价格被穿过之前，是否已形成可挂的买卖点？](topics/step-5/R-S5-001-first-crossing.md) | 未决定 | — |
+| [R-S5-002　第一买卖点在哪一步被挡住，提前入池或重画箱体能改变什么？](topics/step-5/R-S5-002-early-and-boxes.md) | 未决定 | — |
+| [R-S5-003　两个周期各有 13 个穿价信号，遇到的是同一批机会吗？](topics/step-5/R-S5-003-micro-period.md) | 未决定 | — |
+| [R-S5-004　43 条穿价记录能追到哪些在池候选和模拟成交？](topics/step-5/R-S5-004-order-evidence.md) | 未决定 | [E-EXIT-001-001 × 2](experiments/E-EXIT-001-001/experiment.json) |
+| [R-EXIT-001　同一批成交在什么时点推平保](topics/exit/R-EXIT-001-breakeven.md) | 未决定 | [E-EXIT-001-001 × 2](experiments/E-EXIT-001-001/experiment.json) |
+<!-- catalog:end -->
+
 ## 从哪里接手
 
 **先对齐 Step 1、2 的选样版本，再接 Step 4、5 的逐价与挂单证据。** 目前可以复核指定样本的转向状态，也能从给定穿价清单复算出场。两者之间还缺当时的全板块优选、真实障碍、未触发或被拒绝的机会，以及发单到撤单的完整记录。暂时不能用已成交清单判断六步策略的账户收益。

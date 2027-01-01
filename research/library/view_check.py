@@ -1,4 +1,4 @@
-"""只读核对旧版离线首页、图册及内嵌文档，事实来源始终是研究原件。"""
+"""只读核对离线首页、图册及内嵌文档，事实来源始终是研究原件。"""
 
 import hashlib
 import posixpath
@@ -23,6 +23,8 @@ class _Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.links = []
+        self.tags = set()
+        self.inline_script = False
         self.text = []
         self.payload = []
         self.script = None
@@ -30,17 +32,20 @@ class _Page(HTMLParser):
         self.close()
 
     def handle_starttag(self, tag, attrs):
+        self.tags.add(tag)
         attrs = dict(attrs)
         if tag == "a" and "href" in attrs:
             self.links.append(attrs["href"] or "")
         if tag in ("script", "style"):
-            self.script = attrs.get("id") or ""
+            self.script = "style" if tag == "style" else attrs.get("id") or ""
 
     def handle_endtag(self, tag):
         if tag in ("script", "style"):
             self.script = None
 
     def handle_data(self, data):
+        if self.script not in (None, "style", "archive") and data.strip():
+            self.inline_script = True
         if self.script == "archive":
             self.payload.append(data)
         elif self.script is None:
@@ -54,8 +59,10 @@ def _view(c, code, subject, message, path=HOME, **extra):
     c.issue(code, subject, path, message, "按原件核对，保留原始证据", level="view", **extra)
 
 
-def _read_page(c, path, kind):
+def _read_page(c, path, kind, preview):
     try:
+        if preview is not None:
+            return _Page(preview[path].decode())
         return _Page(c.resolve(path).read_text(encoding="utf-8"))
     except FileNotFoundError:
         _view(c, kind + "_MISSING", path, "离线页面缺失", path)
@@ -64,7 +71,7 @@ def _read_page(c, path, kind):
     return None
 
 
-def _gallery(c):
+def _gallery(c, preview):
     """固定案例由实际文件枚举，未封存实验按每个不同版本的图取首次运行。"""
     pages = set()
     try:
@@ -81,7 +88,19 @@ def _gallery(c):
             seen.add((eid, digest))
             pages.add(f"experiments/{eid}/runs/{rid}/comparison.html")
 
-    gallery = _read_page(c, GALLERY, "GALLERY")
+    valid = set()
+    for path in sorted(pages):
+        name = "research/" + path
+        figure = _read_page(c, name, "FIGURE", None)
+        if not figure:
+            continue
+        if (not figure.inline_script or not figure.tags.intersection({"div", "svg", "main", "canvas"})
+                or not figure.tags.intersection({"input", "select", "button"})):
+            _view(c, "FIGURE_INVALID", path, "交互图缺少图表容器、脚本或控件", name)
+        else:
+            valid.add(path)
+    c.coverage["figures"] = dict(checked=len(pages), failed=len(pages - valid), valid=len(valid))
+    gallery = _read_page(c, GALLERY, "GALLERY", preview)
     if not gallery:
         return pages
     c.coverage["views"]["checked"] += 1
@@ -104,13 +123,14 @@ def _gallery(c):
     return pages
 
 
-def _document_changes(c, docs):
+def _document_changes(c, docs, preview):
     """按正文比对。首页另存标题、重写了导航链接和样式，故只比较正文可见文本。"""
     sources = {obj["path"]: (key, obj["body"]) for group in (c.topics, c.decisions)
                for key, obj in group.items()}
     for name in ("research/README.md", "research/GUIDE.md"):
         try:
-            sources[name] = (name, c.resolve(name).read_text(encoding="utf-8"))
+            content = preview[name].decode() if preview and name in preview else c.resolve(name).read_text(encoding="utf-8")
+            sources[name] = (name, content)
         except (ValueError, OSError):
             _view(c, "VIEW_SOURCE_MISSING", name, "首页对应的文档缺失")
     changed = []
@@ -120,6 +140,8 @@ def _document_changes(c, docs):
             _view(c, "VIEW_MISSING_DOCUMENT", key, "首页缺少对应全文", scope=[key])
             continue
         content = re.sub(r"^\s*# [^\n]*\n", "", body)
+        if name == "research/README.md":
+            content = re.sub(r"<!-- catalog:(start|end) -->", "", content)
         expected = _Page(MD.render(content)).words()
         shown = _Page(doc["html"]).words()
         if expected != shown:
@@ -146,7 +168,10 @@ def _field_changes(c, topics, experiments, docs):
             value = card.get(ui)
             if field == "decision_status" and value == "已采纳":
                 value = "用户采纳"
-            compare(tid, field, str(source.get(field)), value)
+            expected = str(source.get(field))
+            if field == "decision_status" and c.decision_groups.get(tid, {}).get("conflicts"):
+                expected = "决定冲突待核对"
+            compare(tid, field, expected, value)
     for did, item in c.decisions.items():
         doc = docs.get(item["path"].removeprefix("research/"))
         if doc:
@@ -195,12 +220,12 @@ def _compare_ids(c, home, group, expected, shown):
             _view(c, f"VIEW_{diff}_{group}".upper(), subject, f"首页{label}{LABELS[group]}", scope=scope)
 
 
-def check(c):
+def check(c, preview=None):
     home = {}
     # 覆盖数按“首页、独立图册”两份快照计，能读取但内容有差异时另列 view 提示。
     coverage = c.coverage["views"] = {"checked": 0, "failed": 0, "skipped": 0}
-    pages = _gallery(c)
-    page = _read_page(c, HOME, "HOME")
+    pages = _gallery(c, preview)
+    page = _read_page(c, HOME, "HOME", preview)
     if not page:
         coverage["failed"] = 2 - coverage["checked"]
         return home
@@ -220,7 +245,7 @@ def check(c):
         for group, expected, shown in pairs:
             _compare_ids(c, home, group, expected, shown)
         home["changed_fields"] = _field_changes(c, topics, experiments, docs)
-        home["changed_documents"] = _document_changes(c, docs)
+        home["changed_documents"] = _document_changes(c, docs, preview)
         coverage["checked"] += 1
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
         _view(c, "HOME_INVALID", HOME, f"首页内嵌的研究快照无法核对 · {exc}")

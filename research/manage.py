@@ -1,17 +1,21 @@
 """两个试点共用的只读检查、版本核对、冻结复算和上游重建入口。"""
 
 import argparse
+import fcntl
 import io
 import json
 import platform
 import shlex
 import subprocess
+import sys
+import tempfile
 import zipfile
 from datetime import UTC, datetime
 from importlib import import_module, metadata
 from pathlib import Path
 
 from .core import BASE, ROOT, encode, pack, read, require, rows, sha
+from .engines import ENGINES, verify_details
 
 EXPERIMENTS = BASE / "experiments"
 
@@ -19,14 +23,18 @@ EXPERIMENTS = BASE / "experiments"
 def inputs(directory):
     spec = read(directory / "experiment.json")
     path = BASE / "datasets" / spec["dataset_id"] / "dataset.json"
-    meta = read(path)
+    raw = path.read_bytes()
+    meta = json.loads(raw)
     require(spec["experiment_id"] == directory.name and spec["dataset_id"] == meta["id"], "档案编号不符")
     require(not spec.keys() & meta["selection"].keys(), "选样条件只允许在 selection 中声明")
     require(spec["selection"] == meta["selection"], "选样条件与冻结数据不符，请重新选样并登记新数据版本")
-    require(sha(path.read_bytes()) == spec["dataset_sha256"], "数据定义指纹不符")
+    require(sha(raw) == spec["dataset_sha256"], "数据定义指纹不符")
     data = {}
     for name, digest in meta["files"].items():
         path = ROOT / name
+        require(path.name not in data, f"不同路径的同名输入 {name}")
+        require(path.resolve().is_relative_to(ROOT) and path.resolve() == path, f"冻结文件路径越界 {name}")
+        require(path.is_file(), f"缺少冻结输入 {name}，请从对应版本按指纹 {digest} 恢复 CSV")
         content = path.read_bytes()
         require(sha(content) == digest, f"冻结数据指纹不符 {name}")
         data[path.name] = rows(content)
@@ -42,6 +50,7 @@ def dependencies(spec, meta):
         "calculation": [
             "research/core.py",
             "research/manage.py",
+            "research/engines.py",
             folder + "/analysis.py",
             folder + "/audit.py",
         ],
@@ -53,35 +62,12 @@ def dependencies(spec, meta):
             "config/contract_specs.json",
         ],
         "environment": ["requirements.txt"],
-        "tests": ["tests/test_research.py"],
         "reference": ["output/fill_trades.csv"],
     }
-    engine_files = ["src/__init__.py", "src/paths.py", "src/exit_engine.py"]
-    if engine == "step3_confirmation":
-        deps["calculation"].append(folder + "/window.py")
-        deps["presentation"].append("research/interactive/meal-retest-window.html")
-        deps["rebuild"] += [folder + "/study.py", *engine_files]
-        deps["reference"] += [
-            folder + "/" + p
-            for p in ("inputs.json", "samples.csv", "entries.csv", "mixed.csv", "signals.csv")
-        ]
-    elif engine == "step3_cases":
-        shared = "research/step3_confirmation/"
-        deps["calculation"] += [shared + "analysis.py", shared + "window.py"]
-        deps["rebuild"] += [shared + p for p in ("build.py", "study.py", "inputs.json")]
-        deps["rebuild"] += ["research/datasets/DS-S3-011-002/dataset.json", *engine_files]
-        deps["tests"] = ["tests/test_step3_cases.py"]
-    elif engine == "breakeven":
-        deps["calculation"] += engine_files
-        deps["rebuild"] += ["scripts/run_fill_exits.py", "output/entry_fills.csv"]
-        deps["tests"] += [
-            "tests/test_exit_engine.py",
-            "tests/test_fill_exits.py",
-            "scripts/compare_breakeven.py",
-        ]
-        deps["reference"].append("output/breakeven_trades.csv")
-    else:
-        raise ValueError(f"未登记的研究模块 {engine}")
+    require(engine in ENGINES, f"未登记的研究模块 {engine}")
+    deps["tests"] = ENGINES[engine]["tests"].copy()
+    for group, extra in ENGINES[engine]["extra"].items():
+        deps[group].extend(extra)
     return deps
 
 
@@ -121,7 +107,13 @@ def verify_run(path):
     result = json.loads(raw)
     require(result["id"] == path.name and result["experiment"] == path.parent.parent.name, "运行身份不符")
     for name, digest in result["outputs"].items():
-        require(sha((path / name).read_bytes()) == digest, f"归档输出损坏 {path.name}/{name}")
+        require(Path(name).name == name and not (path / name).is_symlink(), f"无效归档路径 {name}")
+        data = (path / name).read_bytes()
+        require(data.strip() and sha(data) == digest, f"归档输出损坏 {path.name}/{name}")
+    require({"comparison.html", "source.zip"} <= result["outputs"].keys(), "归档输出缺少页面或源码快照")
+    spec = path.parent.parent / "experiment.json"
+    if spec.is_file():
+        verify_details(read(spec), result, path)
     return result
 
 
@@ -178,10 +170,53 @@ def module(spec, part):
     return import_module("research." + spec["engine"] + "." + part)
 
 
+def promote(staged, final):
+    if final.exists() or final.is_symlink():
+        raise FileExistsError(final)
+    staged.rename(final)
+
+
+def _publish(directory, identifier, files, definition, before, comparison):
+    pending = directory / ".pending"
+    runs = directory / "runs"
+    lock = directory / ".publish.lock"
+    require(not any(p.is_symlink() for p in (directory, pending, runs, lock)), "归档路径不能为符号链接")
+    pending.mkdir(exist_ok=True)
+    batch = Path(tempfile.mkdtemp(dir=pending))
+    staged = batch / directory.name / "runs" / identifier
+    staged.mkdir(parents=True)
+    for name, raw in files.items():
+        require(Path(name).name == name and raw, f"无效或空的归档输出 {name}")
+        (staged / name).write_bytes(raw)
+    verify_details(json.loads(definition), verify_run(staged), staged)
+    with lock.open("a+b") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        require((directory / "experiment.json").read_bytes() == definition and versions(before) == before,
+                "发布前实验定义或依赖变化，已保留待排查副本")
+        if comparison:
+            require(verify_run(runs / comparison["id"]) == comparison, "复算基准变化")
+        runs.mkdir(exist_ok=True)
+        require(staged.stat().st_dev == runs.stat().st_dev, "暂存与正式目录不在同一文件系统")
+        promote(staged, runs / identifier)
+    try:
+        staged.parent.rmdir()
+        staged.parent.parent.rmdir()
+        batch.rmdir()
+    except OSError as exc:
+        print(f"{identifier} 已归档，暂存目录清理失败，保留 {batch} · {exc}", file=sys.stderr)
+
+
 def run(directory, author, compare=None):
     require(author.strip(), "缺少执行者")
+    require(not (directory / "archive.json").exists(), "首版已封存，不能向旧实验写入")
+    definition = (directory / "experiment.json").read_bytes()
     spec, meta, data = inputs(directory)
     before = versions(dependencies(spec, meta))
+    require(json.loads(definition) == spec and sha(definition) in before["definition"].values(),
+            "读取期间实验定义变化")
+    require(before["dataset"] == {f"research/datasets/{meta['id']}/dataset.json": spec["dataset_sha256"],
+                                  **meta["files"]}, "读取期间冻结输入变化")
+    old = None
     if compare:
         require(Path(compare).name == compare and compare.startswith("RUN-"), "复算必须指定本实验运行号")
         old = verify_run(directory / "runs" / compare)
@@ -219,11 +254,7 @@ def run(directory, author, compare=None):
     }
     files["result.json"] = pack(record)
     files["result.sha256"] = (sha(files["result.json"]) + "\n").encode()
-    path = directory / "runs" / identifier
-    path.mkdir(parents=True)
-    for name, raw in files.items():
-        (path / name).write_bytes(raw)
-    verify_run(path)
+    _publish(directory, identifier, files, definition, before, old)
     return {"run": identifier, "matched": matched, "summary": summary}
 
 
@@ -238,6 +269,22 @@ def rebuild(directory):
         result.update(module(spec, "audit").verify_reference(tables))
     require(before == versions(before), "重建期间依赖变化")
     return result
+
+
+def _sync_views(identifier):
+    # 独立源码快照不包含目录生成器，复算不依赖页面环境。
+    if not (BASE / "library" / "__main__.py").is_file():
+        return
+    cmd = [sys.executable, "-B", "-m", "research.library", "sync", "--write"]
+    try:
+        result = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        if result.returncode == 0:
+            return
+        reason = result.stderr or result.stdout
+    except OSError as exc:
+        reason = str(exc)
+    print(f"{identifier} 已归档，页面同步失败。{reason.strip()}\n仅重新同步页面，请执行 {shlex.join(cmd)}",
+          file=sys.stderr)
 
 
 def main():
@@ -264,7 +311,9 @@ def main():
             out[directory.name] = (
                 rebuild(directory) if args.action == "rebuild" else run(directory, args.author, args.compare)
             )
-    print(pack(out).decode(), end="")
+    print(pack(out).decode(), end="", flush=True)
+    if args.action == "run":
+        _sync_views(out[args.experiment]["run"])
 
 
 if __name__ == "__main__":

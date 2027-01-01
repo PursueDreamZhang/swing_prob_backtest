@@ -1,21 +1,18 @@
 """Validate stored experiments without importing or executing an analysis engine."""
 
 import re
+import subprocess
 import zipfile
 import zlib
 from pathlib import PurePosixPath
 
 from research import manage
 from research.core import sha
+from research.engines import ENGINES, verify_details
 
 from . import baseline
 from .scan import LEGACY
 
-DETAILS = {
-    "step3_confirmation": {"primary.csv", "timeline.csv", "retests.csv"},
-    "step3_cases": {"first.csv", "board.csv", "members.csv", "duels.csv", "fills.csv"},
-    "breakeven": {"trades.csv"},
-}
 BAD_RECORD = (ValueError, KeyError, TypeError, AttributeError, OSError, zipfile.BadZipFile)
 
 
@@ -62,7 +59,7 @@ def _versions(c, subject, spec, record, path, required):
         meta["path"]: spec["dataset_sha256"], **meta["files"]
     } or versions["definition"].get(spec["path"]) != c.digest(spec["path"]):
         raise ValueError("运行与实验或数据定义不一致")
-    if spec.get("engine") in DETAILS:
+    if spec.get("engine") in ENGINES:
         current = manage.dependencies(spec, meta)
         for role in sorted(versions.keys() | current.keys()):
             old, new = set(versions.get(role, {})), set(current.get(role, []))
@@ -96,9 +93,9 @@ def _run(c, spec, rid, required):
     sealed = spec["sealed"]
     mandatory = {"comparison.html"}
     if sealed:
-        mandatory |= DETAILS["step3_confirmation"]
+        mandatory.update(ENGINES["step3_confirmation"]["tables"])
     else:
-        mandatory |= DETAILS.get(spec.get("engine"), set()) | {"source.zip"}
+        mandatory.update(ENGINES.get(spec.get("engine"), {}).get("tables", {}), ["source.zip"])
     outputs = record["outputs"]
     if not mandatory <= outputs.keys():
         fail("RUN_REQUIRED", rel + "/result.json", f"未登记必需产物 {sorted(mandatory - outputs.keys())}")
@@ -117,12 +114,14 @@ def _run(c, spec, rid, required):
         if evidence == rid:
             listed.add(name)
         file = f"{prefix}/runs/{evidence}/{name}"
-        if not digest or c.digest(file) != digest:
+        if not digest or c.digest(file) != digest or not c.resolve(file).read_bytes().strip():
             fail("RUN_OUTPUT", file, "运行明细或产物缺失、损坏")
     required.update(f"{rel}/{name}" for name in listed)
     for entry in sorted(directory.iterdir()):
         if entry.name not in listed:
             fail("RUN_EXTRA", f"{rel}/{entry.name}", "运行目录存在未登记产物")
+    if valid and not sealed:
+        verify_details(spec, record, directory)
     saved = _versions(c, key, spec, record, rel + "/result.json", required)
     snapshot = (prefix if sealed else rel) + "/source.zip"
     try:
@@ -153,7 +152,7 @@ def _definition(c, eid, spec, required):
             or spec["dataset_sha256"] != c.digest(meta["path"])):
         c.issue("SELECTION_MISMATCH", eid, spec["path"], "选样条件或冻结数据定义指纹不符",
                 "重新选样并登记新版本，不能沿用旧切片")
-    if spec.get("engine") not in DETAILS:
+    if spec.get("engine") not in ENGINES:
         c.issue("ENGINE_UNKNOWN", eid, spec["path"], "未登记的实验引擎，计算能力未验证",
                 "可以查看已有记录，确认适配器后再复算", level="review")
     return True
@@ -161,6 +160,9 @@ def _definition(c, eid, spec, required):
 
 def _experiment(c, eid, spec, required):
     directory = c.resolve(spec["path"]).parent
+    for batch in sorted(c.resolve(f"research/experiments/{eid}/.pending").glob("*")):
+        c.issue("PENDING_RUN", eid, batch.relative_to(c.root), "有未完成的暂存批次，未计入正式运行",
+                "确认写入者已退出，再核对该批次和运行结果", level="review")
     valid = _definition(c, eid, spec, required)
     run_dir = c.resolve(f"research/experiments/{eid}/runs")
     physical = {p.name for p in run_dir.glob("RUN-*")}
@@ -208,4 +210,87 @@ def audit(c, base="HEAD"):
             c.coverage["runs"]["failed"] += 1
             c.issue("ARCHIVE_INVALID", eid, spec["path"], f"实验核验未通过 · {error}",
                     "核对定义、封存清单与比较关系")
+    c.required.update(required)
     baseline.compare(c, base, required)
+
+
+def release(c, explicit_base):
+    """Git 只读。区分本地有字节、可随提交取回，以及另需外部行情重建。"""
+    from .render import OUTPUTS
+
+    history = c.coverage["history"]
+    report = c.coverage["release"] = {
+        "external": {
+            "verified": False,
+            "locations": ["SWING_RAW_DATA_ROOT", "SWING_OUTPUT_DATA_DIR"],
+            "datasets": {k: v.get("restore") or v.get("rebuild") for k, v in c.datasets.items()},
+        },
+    }
+    if not explicit_base:
+        c.issue("BASE_REQUIRED", "history", "", "未明确提供上次接受的基准",
+                "从交接目标侧取得可信提交号，显式传入 --base", level="release")
+    if not history["available"] or history["skipped"]:
+        c.issue("RELEASE_BASE_UNAVAILABLE", "history", "", "缺少完整可信的历史清单",
+                "在有研究档案和历史的副本重新核对，不能用空基准放行", level="release")
+    for item in list(c.issues):
+        if item["code"] in {"REVIEW_EVIDENCE", "USAGE_EVIDENCE"}:
+            c.issue("EVIDENCE_NOT_RECOVERABLE", item["subject"], item["path"], item["message"],
+                    "取回记录所指明的原始凭据后再移交。", level="release")
+        if item["code"] == "CSV_SOURCE_CHANGED":
+            c.issue("CSV_NOT_RECOVERABLE", item["subject"], item["path"],
+                    f"当前版本无法恢复归档 CSV，所需指纹 {item['expected']}",
+                    "从保留原始字节的提交或独立备份取回，按 versions 核对", level="release")
+
+    names = c.required | set(OUTPUTS) | {"research/GUIDE.md", "research/manage.py", "research/core.py"}
+    for pattern in ("library/*.py", "views/*", "interactive/*.html"):
+        names.update(p.relative_to(c.root).as_posix() for p in (c.root / "research").glob(pattern)
+                     if p.is_file() and not p.name.startswith("."))
+    for ds in c.datasets.values():
+        names.update(ds.get("reference_at_archive", {}))
+    for spec in c.experiments.values():
+        if spec.get("engine") in ENGINES and spec["dataset_id"] in c.datasets:
+            for group in manage.dependencies(spec, c.datasets[spec["dataset_id"]]).values():
+                names.update(group)
+    names.update(("requirements.txt", "requirements-research.txt", "research/engines.py"))
+    if "DS-S345-001" in c.datasets:
+        names.add("research/datasets/DS-S345-001/verify.py")
+
+    def paths(*args):
+        return set(baseline._git(c.root, *args).decode().split("\0")) - {""}
+
+    report["checked"] = len(names)
+    if not (c.root / ".git").exists():
+        report["skipped"] = len(names)
+        return
+    try:
+        tracked = paths("ls-files", "-z", "--cached")
+        unstaged = names & paths("diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z")
+        staged = names & paths("diff", "--cached", "--no-ext-diff", "--no-textconv", "--name-only", "-z")
+        missing = {name for name in names if not c.digest(name)}
+        local = names - tracked - missing
+        ignored = set()
+        if local:
+            ignored = paths("--literal-pathspecs", "ls-files", "--others", "--ignored", "--exclude-standard",
+                            "-z", "--", *sorted(local))
+    except (OSError, subprocess.CalledProcessError) as exc:
+        c.issue("GIT_READ_FAILED", "release", "", str(exc), "检查 Git 工作区读取权限", level="blocked")
+        return
+    report.update(untracked=sorted(local), ignored=sorted(ignored), missing=sorted(missing),
+                  unstaged=sorted(unstaged), staged=sorted(staged), skipped=0)
+    previous = set(history.get("untracked", []))
+    for name in sorted(local):
+        if name in ignored:
+            c.issue("IGNORED_INPUT", name, name, "仅本机可读，Git 忽略了这份资料",
+                    "将必要证据放在可交接路径，核对来源和指纹", level="release")
+        elif name not in previous:
+            c.issue("UNTRACKED_INPUT", name, name, "本机可读，尚未纳入 Git",
+                    "从交接副本确认可取回该版本", level="release")
+    for name in sorted(missing):
+        c.issue("RELEASE_MISSING", name, name, "缺少需交接的文件",
+                "从对应提交或独立副本恢复，核对归档指纹", level="release")
+    if staged:
+        c.issue("INDEX_ONLY", "release", "", "交接资料的暂存版本与 HEAD 不一致",
+                "核对候选提交 · " + "、".join(sorted(staged)), level="release")
+    if unstaged - missing:
+        c.issue("WORKTREE_ONLY", "release", "", "部分资料的工作区版本与 Git 索引不一致",
+                "核对交接版本 · " + "、".join(sorted(unstaged - missing)), level="release")

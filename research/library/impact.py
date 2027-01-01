@@ -1,6 +1,6 @@
 """从现有声明反查直接用途及可追到专题的短链，不把父集全部文件传播给子集。"""
 
-from collections import defaultdict
+from collections import defaultdict, deque
 from pathlib import PurePosixPath
 
 ACTIONS = {
@@ -25,6 +25,11 @@ ACTIONS = {
     "topic.theory": "复读理论依据和相关章节。",
     "topic.calculation": "核对专题使用该证据的范围。",
     "topic.decision": "核对决定适用范围，不推断本题已获采纳。",
+    "decision.supersedes": "核对生效范围、替代链和冲突记录。",
+    "decision.effective_refs": "核对决定所指向的规则原文。",
+    "review.evidence": "核对复核证据与原结论能否继续使用。",
+    "usage.evidence": "核对样本用途和事前证据。",
+    "work.experiment": "检查并行工作及最后交接位置。",
     "decision.topics": "核对决定原文及其生效位置。",
     "topic.experiment": "区分主实验及其他专题的引用。",
 }
@@ -45,8 +50,22 @@ def _edges(c):
         for eid in topic["experiments"]:
             yield _edge(key, eid, "topic.experiment", topic["path"], "experiments")
     for key, decision in c.decisions.items():
+        for old in decision.get("supersedes", []):
+            yield _edge(key, old, "decision.supersedes", decision["path"], "supersedes")
+        for ref in decision.get("effective_refs", []):
+            yield _edge(key, ref.partition("#")[0], "decision.effective_refs", decision["path"], "effective_refs")
         for tid in decision["topics"]:
             yield _edge(tid, key, "decision.topics", decision["path"], "topics")
+    for row in c.reviews:
+        for path, digest in row["evidence_refs"].items():
+            yield _edge(row["topic_id"], path, "review.evidence", row["record"], "evidence_refs", digest)
+    for row in c.work:
+        for eid in row["experiments"]:
+            yield _edge(row["topic_id"], eid, "work.experiment", row["record"], "experiments")
+    for row in c.usage:
+        for path, digest in (row.get("evidence_refs") or {}).items():
+            owner = row.get("experiment_id") or row["dataset_id"]
+            yield _edge(owner, path, "usage.evidence", row["record"], "evidence_refs", digest)
     for key, ds in c.datasets.items():
         path = ds["path"]
         if isinstance(ds.get("parent"), str):
@@ -115,24 +134,35 @@ def impact(c, query: str) -> dict:
         return {"matched": False, "target": target, "candidates": c.collisions.get(target, []),
                 "direct": {}, "indirect": {}, "paths": []}
 
-    paths = []
-
-    def follow(nodes, chain):
+    # 广度优先。同一对象按来源用途、实际版本与最近的数据集分别追踪。
+    queue = deque([([target], [], None)])
+    shortest = {}
+    narrow = any(e["role"] == "table.topics" for e in reverse[target])
+    while queue:
+        nodes, chain, dataset = queue.popleft()
         for edge in reverse[nodes[-1]]:
-            dependent = edge["from"]
+            dependent, role = edge["from"], edge["role"]
             if dependent in nodes:
                 continue
-            # 只沿运行、实验、专题的实际引用继续。表级用途与理论关系到此为止。
-            if chain and chain[-1]["role"] != "record":
-                if edge["role"] not in {"experiment.run", "topic.experiment"}:
-                    continue
-            edges = [*chain, edge]
-            route = [*nodes, dependent]
-            action = ACTIONS.get(edges[0]["role"], "核对原件、引用和适用范围。")
-            paths.append({"nodes": route, "edges": edges, "action": action})
-            follow(route, edges)
-
-    follow([target], [])
+            if chain and role == "experiment.owner" and chain[-1]["role"] != "record":
+                continue
+            if chain and narrow and chain[0]["role"] == "dataset.files":
+                continue
+            first = chain[0] if chain else edge
+            version = dependent if dependent in c.datasets else dataset
+            key = (dependent, role, first["role"], first.get("sha256"), version)
+            if key in shortest:
+                shortest[key]["other_sources"] += 1
+                continue
+            edges, route = [*chain, edge], [*nodes, dependent]
+            recompute = (first["role"] in {"run.dataset", "run.calculation"}
+                         and bool(first.get("sha256")) and c.digest(target) != first["sha256"]
+                         and all(e["role"] in {"experiment.run", "topic.experiment"}
+                                 for e in edges[1:]))
+            shortest[key] = dict(nodes=route, edges=edges, other_sources=0, recompute=recompute,
+                                 action=ACTIONS.get(first["role"], "核对原件、引用和适用范围。"))
+            queue.append((route, edges, version))
+    paths = list(shortest.values())
     return {"matched": True, "target": target, "candidates": [], "direct": _groups(paths, True),
             "indirect": _groups(paths, False), "paths": paths}
 
@@ -152,6 +182,10 @@ def render(result) -> str:
         first = row["edges"][0]
         if len(row["edges"]) == 1:
             lines.append(f"- [{first['from']}]({first['source_path']}) · `{first['field']}`　{row['action']}")
-        elif row["edges"][-1]["role"] == "topic.experiment":
-            lines.append("- " + " → ".join(row["nodes"][1:]))
+        else:
+            lines.append("- " + " → ".join(row["nodes"][1:]) + f"　{first['role']} · {row['action']}")
+        if row["other_sources"]:
+            lines[-1] += f"　另有 {row['other_sources']} 个来源"
+        if row["recompute"]:
+            lines[-1] += "　实际输入变动，核实版本后复算。"
     return "\n".join(lines)

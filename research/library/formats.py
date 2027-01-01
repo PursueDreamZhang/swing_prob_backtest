@@ -2,7 +2,7 @@
 
 import json
 import re
-from datetime import date
+from datetime import date, datetime
 
 import yaml
 
@@ -96,6 +96,8 @@ def header(path, topic):
     else:
         fields(doc, "status")
         strings(doc.get("topics"), "topics")
+        for key in ("applies_to", "supersedes", "effective_refs"):
+            strings(doc.get(key, []), key)
     doc["body"] = parts[2].strip()
     return doc
 
@@ -106,3 +108,18 @@ def hashes(obj, label):
     ):
         raise ValueError(f"{label} 缺少有效的文件摘要")
     return obj
+
+
+def timestamp(value):
+    stamp = datetime.fromisoformat(value)
+    if stamp.tzinfo is None:
+        raise ValueError("时刻需要注明时区")
+    return stamp
+
+
+def evidence_valid(c, refs):
+    hashes(refs, "evidence_refs")
+    for path in refs:
+        c.resolve(path)
+    c.required.update(refs)
+    return all(c.digest(path) == digest for path, digest in refs.items())

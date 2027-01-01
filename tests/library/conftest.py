@@ -17,7 +17,8 @@ def repo(tmp_path):
     raw = subprocess.check_output(["git", "archive", "--format=tar", "d99205c"], cwd=ROOT)
     with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
         tar.extractall(root, filter="data")
-    for relative in ("research/library", "research/views", "research/manage.py"):
+    for relative in ("research/library", "research/views", "research/manage.py",
+                     "research/engines.py", "requirements-research.txt", ".gitignore"):
         src = ROOT / relative
         if src.is_dir():
             shutil.copytree(src, root / relative, dirs_exist_ok=True)

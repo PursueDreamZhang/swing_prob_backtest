@@ -47,6 +47,17 @@ PY=.venv/bin/python
 
 `doctor` 默认以 HEAD 对照工作区。核查历史删除时加 `--base` 和此前可信提交号，例如 `--base d99205c` 可对照首批档案。缺少可信基准时，现有文件仍可查，历史是否完整无法判定。只检查已有实验输出可继续使用 `research.manage check`。
 
+### 更新研究目录与交接
+
+`research.manage run` 在本项目成功归档后自动同步。文字研究完成或页面刷新失败时，单独运行以下命令。已有运行无需重复计算。
+
+```bash
+"$PY" -B -m research.library sync --write
+"$PY" -B -m research.library sync --check
+```
+
+交接时使用 `"$PY" -B -m research.library doctor --release --base "$ACCEPTED_COMMIT"`。基准由接收方提供。`sync --check` 和交接检查只读，退出 3 表示有待同步或待移交内容。写入位置、恢复与本机可选检查见[交接规范](research/GUIDE.md#保存研究与同步页面)。
+
 ## 常用命令
 
 ```bash
