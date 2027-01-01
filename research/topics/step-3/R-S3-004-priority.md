@@ -2,7 +2,7 @@
 id: R-S3-004
 title: 回试、转向、深浅和恢复指向不同品种时怎样取舍？
 step: 3
-updated: "2026-12-30"
+updated: "2026-12-31"
 research_status: 阶段结论
 decision_status: 用户采纳
 implementation_status: 研究脚本
@@ -12,7 +12,7 @@ experiments: [E-S3-011-002, E-S3-011-003]
 depends_on:
   theory: [docs/entry-sop.md, docs/backtest-parameters.md]
   calculation: [DS-S345-001, research/step3_confirmation/study.py, research/step3_confirmation/window.py, research/step3_confirmation/mixed.csv]
-  decision: [D-S3-003, D-S0-003]
+  decision: [D-S3-003, D-S3-004, D-S0-003]
 ---
 
 # 回试、转向、深浅和恢复指向不同品种时怎样取舍？
@@ -25,7 +25,7 @@ depends_on:
 
 ## 单项之间的冲突
 
-[正式顺序](../../../docs/entry-sop.md#怎样取舍)先看最近共同回试谁守住旧极值，再检查有效转向。结构相近时优先看浅回调，随后把力度和后续速度放在一起看，确认时间只作辅助。证据不清就等。全板块先比较，选定后才查账户，无法执行不递补。此决定没有选定再次确认的硬门槛。
+[正式顺序](../../../docs/entry-sop.md#怎样取舍)先看最近共同回试谁守住旧极值，再检查有效转向。按[方案 A](../../decisions/D-S3-004-turn-evidence.md)，条件相近时优先已确认者，有其他明确相对优势的未确认者也可入选。结构相近时优先看浅回调，随后把力度和后续速度放在一起看，确认时间只作辅助。证据不清就等。全板块先比较，选定后才查账户，无法执行不递补。
 
 [六类冲突](../../../docs/backtest-parameters.md#强弱证据冲突时怎样取舍)从首次共同恢复到再承压前，取第一次全员 N ≥ 1 且至少两者已转向的收盘，有 2,287 组。其中 1,857 组有下一根完整共同 30m。只比较全板块两项各自唯一领先、彼此不同且都已转向的品种，每行分母不同，允许重叠。
 

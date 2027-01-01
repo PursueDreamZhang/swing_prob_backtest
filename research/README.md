@@ -5,7 +5,7 @@
 <!-- catalog:start -->
 ## 研究目录
 
-23 个专题 · 11 条决定 · 4 个实验 · 8 次运行 · [交互图册（12）](interactive/index.html)
+23 个专题 · 12 条决定 · 4 个实验 · 8 次运行 · [交互图册（12）](interactive/index.html)
 
 | 专题 | 决定状态 | 实验与运行次数 |
 |---|---|---|
@@ -24,7 +24,7 @@
 | [R-S3-002　只剩部分成员交易时，哪个收盘还能用来比较？](topics/step-3/R-S3-002-sessions.md) | 用户采纳 | — |
 | [R-S3-003　谁先转向、谁回调浅、谁还在继续恢复？](topics/step-3/R-S3-003-strength.md) | 用户采纳 | — |
 | [R-S3-004　回试、转向、深浅和恢复指向不同品种时怎样取舍？](topics/step-3/R-S3-004-priority.md) | 用户采纳 | [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) · [E-S3-011-003 × 2](experiments/E-S3-011-003/experiment.json) |
-| [R-S3-011　已经入池，还要等板块窗口再次确认转向吗](topics/step-3/R-S3-011-turn-confirmation.md) | 未决定 | [E-S3-011-001 × 2](experiments/E-S3-011-001/experiment.json) · [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) · [E-S3-011-003 × 2](experiments/E-S3-011-003/experiment.json) |
+| [R-S3-011　已经入池，还要等板块窗口再次确认转向吗](topics/step-3/R-S3-011-turn-confirmation.md) | 用户采纳 | [E-S3-011-001 × 2](experiments/E-S3-011-001/experiment.json) · [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) · [E-S3-011-003 × 2](experiments/E-S3-011-003/experiment.json) |
 | [R-S4-001　哪些挂价能同时放下止损和 2R 目标？](topics/step-4/R-S4-001-price-space.md) | 未决定 | — |
 | [R-S4-002　等待板块转向期间，有多少合格报价被提前穿过？](topics/step-4/R-S4-002-static-crossing.md) | 未决定 | [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) |
 | [R-S5-001　静态价格被穿过之前，是否已形成可挂的买卖点？](topics/step-5/R-S5-001-first-crossing.md) | 未决定 | — |
@@ -64,7 +64,7 @@
 
 | 阶段 | 研究专题与可复核程度 | 用户决定与待定事项 |
 |---|---|---|
-| Step 3 | [共同起点与重置 · L1](topics/step-3/R-S3-001-common-window.md) · [双品种与夜盘衔接 · L1](topics/step-3/R-S3-002-sessions.md) · [幅度、转向与恢复速度 · L1](topics/step-3/R-S3-003-strength.md) · [强弱证据冲突 · L2](topics/step-3/R-S3-004-priority.md) · [转向资格 · L3](topics/step-3/R-S3-011-turn-confirmation.md) | [共同起点与重置](decisions/D-S3-001-window-reset.md) · [共同交易时段、幅度与转向](decisions/D-S3-002-common-sessions.md) · [恢复速度与强弱判断顺序](decisions/D-S3-003-priority.md)。入池后是否再设转向硬门槛未决定 |
+| Step 3 | [共同起点与重置 · L1](topics/step-3/R-S3-001-common-window.md) · [双品种与夜盘衔接 · L1](topics/step-3/R-S3-002-sessions.md) · [幅度、转向与恢复速度 · L1](topics/step-3/R-S3-003-strength.md) · [强弱证据冲突 · L2](topics/step-3/R-S3-004-priority.md) · [转向资格 · L3](topics/step-3/R-S3-011-turn-confirmation.md) | [共同起点与重置](decisions/D-S3-001-window-reset.md) · [共同交易时段、幅度与转向](decisions/D-S3-002-common-sessions.md) · [恢复速度与强弱判断顺序](decisions/D-S3-003-priority.md) · [采用方案 A，转向作为选优证据](decisions/D-S3-004-turn-evidence.md)。[B、C 及首根等待](../docs/backtest-parameters.md#入池后是否再等板块转向)待回测 |
 | Step 4 | [挂单空间与障碍 · L2](topics/step-4/R-S4-001-price-space.md) · [首次可比与静态穿价 · L2](topics/step-4/R-S4-002-static-crossing.md) | 沿用[现行空间条件](../docs/entry-sop.md#每个候选价使用同一套风控计算)。障碍 E 只用于旧试算 |
 | Step 5 | [5m 买卖点与首次穿价 · L1](topics/step-5/R-S5-001-first-crossing.md) · [提前确认与整理区 · L1](topics/step-5/R-S5-002-early-and-boxes.md) · [3m 与 5m 触发对照 · L2](topics/step-5/R-S5-003-micro-period.md) · [信号、订单与成交 · L2](topics/step-5/R-S5-004-order-evidence.md) | [完整程序就绪后再做最终回测](decisions/D-S5-001-defer-backtest.md)。微观周期、分形、整理时长与平保参数仍待统一验证 |
 

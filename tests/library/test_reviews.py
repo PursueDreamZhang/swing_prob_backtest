@@ -258,6 +258,29 @@ def test_56_l4_header_is_not_proof(repo, cli):
     cli("doctor", "--release", "--base", "HEAD", code=1)
 
 
+def test_57_schedule_copy_and_real_decision(repo, cli):
+    from pathlib import Path
+    for key in ("R-S1-002", "R-S2-004"):
+        assert cli("handoff", key)["result"]["states"]["decision_status"] == "未决定"
+    orig = next(repo.glob("research/decisions/D-S5-001*.md"))
+    orig.with_name("D-S5-099-copy.md").write_text(orig.read_text().replace("D-S5-001", "D-S5-099"))
+    topic = next(repo.glob("research/topics/*/R-S5-004*.md"))
+    raw = topic.read_text()
+    topic.write_text(raw.replace("未决定", "用户采纳").replace("decision: [", "decision: [D-S5-099, "))
+    assert "UNSUPPORTED_ADOPTION" in str(cli("handoff", "R-S5-004", code=1)["issues"])
+    topic.write_text(raw)
+    root = Path(__file__).resolve().parents[2]
+    for pat in ("research/decisions/D-S3-004-*.md", "research/topics/*/R-S3-011-*.md",
+                "docs/entry-sop.md", "docs/backtest-parameters.md"):
+        source = next(root.glob(pat))
+        target = repo / source.relative_to(root)
+        target.write_bytes(source.read_bytes())
+    assert cli("handoff", TOPIC)["result"]["states"]["decision_status"] == "用户采纳"
+    topic = next(repo.glob("research/topics/*/R-S3-011*.md"))
+    topic.write_text(topic.read_text().replace("decision_status: 用户采纳", "decision_status: 未决定"))
+    assert "DECISION_STATE" in str(cli("handoff", TOPIC, code=1)["issues"])
+
+
 def test_56_independent_evidence_and_scope(repo, cli):
     import sys
     eid = "E-EXIT-001-001"

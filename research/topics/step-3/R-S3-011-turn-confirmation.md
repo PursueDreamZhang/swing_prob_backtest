@@ -2,9 +2,9 @@
 id: R-S3-011
 title: 已经入池，还要等板块窗口再次确认转向吗
 step: 3
-updated: "2026-12-30"
+updated: "2026-12-31"
 research_status: 阶段结论
-decision_status: 未决定
+decision_status: 用户采纳
 implementation_status: 研究脚本
 reproduction: L3
 effect_validation: 过程指标
@@ -12,16 +12,18 @@ experiments: [E-S3-011-001, E-S3-011-002, E-S3-011-003]
 depends_on:
   theory: [docs/entry-sop.md, docs/backtest-parameters.md]
   calculation: [DS-S3-011-003, research/step3_cases/analysis.py, DS-S3-011-002, DS-S3-011-001, research/step3_confirmation/analysis.py, research/step3_confirmation/window.py, DS-S345-001, research/step3_confirmation/entries.csv]
-  decision: [D-S3-001, D-S3-002, D-S3-003, D-S0-003]
+  decision: [D-S3-004, D-S3-001, D-S3-002, D-S3-003, D-S0-003]
 ---
 
 # 已经入池，还要等板块窗口再次确认转向吗
 
 [离线筛选每段样本](../../experiments/E-S3-011-002/runs/RUN-20261230T015137480565Z/comparison.html) · [研究定义](../../experiments/E-S3-011-002/experiment.json) · [首跑记录](../../experiments/E-S3-011-002/runs/RUN-20261230T015137480565Z/result.json) · [复算记录](../../experiments/E-S3-011-002/runs/RUN-20261230T015137666247Z/result.json) · [返回索引](../../README.md)
 
-**研究判断，用户尚未定案。** 暂保留 A。全板块比较时重视有效转向，证据不足就继续观察。没有足够依据用 B 预先剔除全部未确认者。C 能保留先选的品种，但原候选也可能等不到确认，宜单独比较窗口首根的等待代价。[先选品种再看后续](../../experiments/E-S3-011-003/runs/RUN-20261230T073454274057Z/comparison.html) · [25 组同板块对照](#同板块的真实分歧)
+**用户采纳方案 A。** [D-S3-004](../../decisions/D-S3-004-turn-evidence.md) 已同步到[入场 SOP](../../../docs/entry-sop.md#怎样取舍)。Step 2 自身转向仍须确认。Step 3 把板块窗口转向作为选优证据，有其他明确优势的未确认者也可入选。窗口首根优势不清就等。[B、C 和首根多等一根](../../../docs/backtest-parameters.md#入池后是否再等板块转向)仅作后续回测对照。
 
-**3/3 基准。** 首次入池当天、第一次连续在池期间，可比较的有 **94 段**。若要求此时板块窗口内也有有效转向，会让其中 25 段等待。13 段在这段观察期内随后确认，12 段直到观察结束仍未确认。没有比较过真实账户收益，暂不据此改变选优规则。
+**研究判断。** 现有样本不足以支持 B 预先剔除全部未确认者。C 能保留先选的品种，但原候选也可能等不到确认。窗口首根的等待代价值得单独比较。[先选品种再看后续](../../experiments/E-S3-011-003/runs/RUN-20261230T073454274057Z/comparison.html) · [25 组同板块对照](#同板块的真实分歧)
+
+**3/3 基准。** 首次入池当天、第一次连续在池期间，可比较的有 **94 段**。若要求此时板块窗口内也有有效转向，会让其中 25 段等待。13 段在这段观察期内随后确认，12 段直到观察结束仍未确认。账户收益尚未验证。
 
 ## 从哪里接手
 
