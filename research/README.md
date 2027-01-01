@@ -5,7 +5,7 @@
 <!-- catalog:start -->
 ## 研究目录
 
-23 个专题 · 12 条决定 · 4 个实验 · 8 次运行 · [交互图册（12）](interactive/index.html)
+24 个专题 · 12 条决定 · 4 个实验 · 8 次运行 · [交互图册（12）](interactive/index.html)
 
 | 专题 | 决定状态 | 实验与运行次数 |
 |---|---|---|
@@ -25,6 +25,7 @@
 | [R-S3-003　谁先转向、谁回调浅、谁还在继续恢复？](topics/step-3/R-S3-003-strength.md) | 用户采纳 | — |
 | [R-S3-004　回试、转向、深浅和恢复指向不同品种时怎样取舍？](topics/step-3/R-S3-004-priority.md) | 用户采纳 | [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) · [E-S3-011-003 × 2](experiments/E-S3-011-003/experiment.json) |
 | [R-S3-011　已经入池，还要等板块窗口再次确认转向吗](topics/step-3/R-S3-011-turn-confirmation.md) | 用户采纳 | [E-S3-011-001 × 2](experiments/E-S3-011-001/experiment.json) · [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) · [E-S3-011-003 × 2](experiments/E-S3-011-003/experiment.json) |
+| [R-S3-012　成交前，强弱优势能保留多久，何时重新选品或撤单？](topics/step-3/R-S3-012-reselection.md) | 未决定 | [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) · [E-S3-011-003 × 2](experiments/E-S3-011-003/experiment.json) |
 | [R-S4-001　哪些挂价能同时放下止损和 2R 目标？](topics/step-4/R-S4-001-price-space.md) | 未决定 | — |
 | [R-S4-002　等待板块转向期间，有多少合格报价被提前穿过？](topics/step-4/R-S4-002-static-crossing.md) | 未决定 | [E-S3-011-002 × 2](experiments/E-S3-011-002/experiment.json) |
 | [R-S5-001　静态价格被穿过之前，是否已形成可挂的买卖点？](topics/step-5/R-S5-001-first-crossing.md) | 未决定 | — |
@@ -135,7 +136,7 @@
 | 3-1　[R-S3-001](topics/step-3/R-S3-001-common-window.md)、[R-S3-002](topics/step-3/R-S3-002-sessions.md) · [窗口规则](../docs/entry-sop.md#统一比较窗口)、[交易日历](datasets/DS-S3-011-002/calendar.csv)与[冻结行情](datasets/DS-S3-011-001/bars.csv)。5,712 根覆盖有在池记录的 161 个板块日 | 补全市场逐时成员、共同收盘、参照、恢复、回试和重置。独立品种的相关板块需事前确定 | 日盘单算与夜盘接日盘分开。对比双品种门槛、SC 单独时段、UR 休市、换月及跨日延续。区分真休市和整晚缺行情 | 扩展[板块相对强弱](interactive/sector-strength.html)与[共同起点](interactive/common-pullback-start.html)，切换时段及重置规则 |
 | 3-2　[R-S3-003](topics/step-3/R-S3-003-strength.md) · [幅度](../docs/backtest-parameters.md#回调幅度用哪种尺度)、有效转向、恢复力度与速度已有案例和部分逐点数据。百分比与相对 ATR 在 7,423 组中有 1,622 组领先集合无交集 | 补每个成员的起点、极值、确认与取消、极值根收盘、有效根数、幅度、力度、速度及并列情况 | 同一时点只换一项，复核次序变化是否传给实际优选。速度在极值当根留空，严格刷新后重计 | 复用[回调排名](interactive/rubber-pullback-metrics.html)、[转向时间](interactive/rubber-turning-times.html)和[反弹幅度](interactive/rubber-rebound-pace.html)，补全样本定位 |
 | 3-3　[R-S3-011 转向专题](topics/step-3/R-S3-011-turn-confirmation.md)有三版记录。3/3 首日首轮 94 段中 69 段已确认，另 25 段中 13 段随后确认、12 段到期。含再入池为 96 段、71 段已确认 | 25 组去重后 113 段待确认，55 段随后确认、41 段先离开原轮、17 段到日终未确认。待补全部轮次的移出原因 | 现有 3/3 基准无需重复跑。补查全部 25 组在首次移出及重置后的回试边界 | 复用[范围对照](experiments/E-S3-011-002/runs/RUN-20261230T015137480565Z/comparison.html)，扩展首次分歧定位 |
-| 3-4　[R-S3-004](topics/step-3/R-S3-004-priority.md) · [冲突表](step3_confirmation/mixed.csv)跨 25 组有 231 行、30 个板块方向时点，分布在 12 日。3/3 单独只有 11 个冲突时点、3 日、2 对推动 | 先遮住后续行情，记录 A 与 C 当时会选谁、放弃理由、切换和撤单时刻。缺失的旧判断标未知 | 对照 B 过滤后的候选集合。验证全板块先选、资金后查、无法执行不递补。冲突时点不可按独立交易统计 | [同板块分歧回放](experiments/E-S3-011-003/runs/RUN-20261230T073454274057Z/comparison.html)，先选或放弃再揭示后续。已核 32 个配对，未存人工选择 |
+| 3-4　[R-S3-004 强弱取舍](topics/step-3/R-S3-004-priority.md) · [R-S3-012 优势期限、重选与撤单（待定）](topics/step-3/R-S3-012-reselection.md) · [冲突表](step3_confirmation/mixed.csv)跨 25 组有 231 行、30 个板块方向时点，分布在 12 日。3/3 单独只有 11 个冲突时点、3 日、2 对推动 | 先遮住后续行情，记录 A 与 C 当时会选谁、放弃理由、切换和撤单时刻。缺失的旧判断标未知 | 对照 B 过滤后的候选集合。验证全板块先选、资金后查、无法执行不递补。冲突时点不可按独立交易统计 | [同板块分歧回放](experiments/E-S3-011-003/runs/RUN-20261230T073454274057Z/comparison.html)，先选或放弃再揭示后续。已核 32 个配对，未存人工选择 |
 
 ## Step 4　可挂价格与障碍
 

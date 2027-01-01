@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "input_digest": "cfb1ae0970a32581f36468616d43b1e84761b453ce38cd3618e17f37dbadc499",
+  "input_digest": "f12331e2677e8d55aef281cda2b5bcd217e53c9b417a00b30d435036b6592717",
   "outputs": {
-    "research/README.md": "4dc9310105ad3d08fc7888a7b990664aa2180bba0bb9e6ab1172860208573473",
-    "research/index.html": "06e069b6f78e6d038c9d651266c25a5346dd82fdfb355096a2e88b7d7d55a96f",
+    "research/README.md": "5a036b8e476cb8cafb85e352ca8fa4a2ae90a79feb0afa25f58940ec8126fc85",
+    "research/index.html": "ce6a892c5b8428b16387fa3925bb7835cfd7a5c7d54b8aeae236d6abe6a26a4b",
     "research/interactive/index.html": "9b2b6ad658b164e300655cf1ebb0f9e679a606dddf832bd4a95b8164b50b6c03"
   }
 }
