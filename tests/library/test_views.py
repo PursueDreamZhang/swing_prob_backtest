@@ -148,8 +148,38 @@ def test_new_topic_shared_experiment_and_repeat(repo, cli):
     rid = json.loads(done.stdout)[eid]["run"]
     data = json.loads((repo / "research/index.html").read_text().split('id="archive">')[1].split("</script>")[0])
     card = next(t for t in data["topics"] if t.get("rid") == "R-S3-099")
-    assert "新增可搜索记录" in card["summary"] and card["experiments"] == [eid] and rid in card["pending"]
+    assert "新增可搜索记录" in card["summary"] and card["experiments"] == [eid] and rid not in card["pending"]
     assert len(data["gallery"]) == 12
     assert sum(len(e["runs"]) for e in data["experiments"]) == 9
     assert cli("doctor")["result"]["home"]["topics"] == [24, 24]
     cli("sync", "--check")
+
+
+def test_83_84_ten_identical_repeats_no_manual_bookkeeping(repo, cli):
+    import subprocess
+    import sys
+    eid = "E-EXIT-001-001"
+    topic = next(repo.glob("research/topics/exit/R-EXIT-001*.md"))
+    original = topic.read_bytes()
+    code = f"""
+from research import manage
+d = manage.EXPERIMENTS / '{eid}'
+base = sorted((d/'runs').iterdir())[0].name
+for n in range(10):
+    manage.run(d, '复算', base if n % 2 else None)
+"""
+    subprocess.run([sys.executable, "-B", "-c", code], cwd=repo, check=True, timeout=90)
+    cli("sync", "--write")
+    result = cli("handoff", "R-EXIT-001")["result"]
+    assert len(result["evidence"]) == 12 and result["pending"] == []
+    assert topic.read_bytes() == original and not (repo / "research/usage").exists()
+    assert not next(t for t in preview(repo)[1]["topics"] if t.get("rid") == "R-EXIT-001")["pending"]
+    from research.library import scan, handoff
+    c = scan.scan(repo)
+    first, *_, last = c.experiments[eid]["runs"]
+    c.runs[eid, last]["outputs"]["comparison.html"] = "a"*64
+    assert not handoff.pending(c, eid)
+    c.runs[eid, last]["outputs"]["trades.csv"] = "b"*64
+    assert handoff.pending(c, eid) == [last]
+    c.topics["R-EXIT-001"]["body"] = "待评价。"
+    assert handoff.pending(c, eid) == [first, last]

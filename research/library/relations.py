@@ -133,30 +133,22 @@ def _decisions(c):
         scopes_by_id = {did: {v for v in c.decisions[did]["applies_to"] if v.startswith(key + "#")}
                         for did in effective & owned}
         eligible = {did for did, values in scopes_by_id.items() if values}
-        replaced = set()
-        conflicts = set()
-        for did in eligible:
-            d = c.decisions[did]
-            for old in links[did]:
-                scopes = scopes_by_id.get(old, set())
-                if old in eligible and scopes and scopes <= scopes_by_id[did]:
-                    replaced.add(old)
-                elif old in eligible:
-                    conflicts.update((old, did))
-        active = eligible - replaced
+        # 替代只作用于相交的议题。保留旧决定未被覆盖的议题，不按日期选赢家。
         scopes = {}
-        for did in sorted(active):
-            for scope in scopes_by_id[did]:
-                if scope in scopes:
-                    conflicts.update((scopes[scope], did))
-                scopes[scope] = did
-        conflicts &= active
+        for did in sorted(eligible):
+            for scope in sorted(scopes_by_id[did]):
+                if not any(did in links[new] and scope in scopes_by_id[new] for new in eligible):
+                    scopes.setdefault(scope.partition("#")[2], []).append(did)
+        c.decision_scopes[key] = scopes
+        conflicts = {did for ids in scopes.values() if len(ids) > 1 for did in ids}
+        active = {ids[0] for ids in scopes.values() if len(ids) == 1}
+        replaced = eligible - active - conflicts
         if conflicts:
             c.issue("DECISION_CONFLICT", key, topic["path"], "决定范围冲突 · " + "、".join(sorted(conflicts)),
                     "并列核对各自适用范围与替代依据。", level="review")
         pending = {did for did in owned if c.decisions[did]["status"] == "待同步"}
         c.decision_groups[key] = {
-            "active": sorted(active - conflicts), "superseded": sorted(replaced),
+            "active": sorted(active), "superseded": sorted(replaced),
             "conflicts": sorted(conflicts), "schedule": sorted(owned & schedule),
             "pending": sorted(pending),
             "references": sorted((set(topic["depends_on"]["decision"]) | owned) - eligible - schedule - pending),

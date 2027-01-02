@@ -12,6 +12,7 @@ from research.engines import ENGINES
 
 from . import adapters, handoff
 from .formats import load_json
+from .reviews import grouped
 from .view_check import GALLERY, HOME, MD
 
 README = "research/README.md"
@@ -42,7 +43,7 @@ def _catalog(c, text, count):
         experiments = " · ".join(_link(f"{eid} × {len(c.experiments[eid]['runs'])}",
                                         c.experiments[eid]["path"].removeprefix("research/"))
                                  for eid in t["experiments"])
-        status = "决定冲突待核对" if c.decision_groups.get(key, {}).get("conflicts") else t["decision_status"]
+        status = c.states.get(key, t)["decision_status"]
         lines.append(f"| {title} | {status} | {experiments or '—'} |")
     new = "\n".join([START, *lines, END])
     if START in text or END in text:
@@ -106,7 +107,7 @@ def _gallery(c, ed):
         item = by_key.get(eid) or dict(id=eid, experiment=eid, title=exp["question"],
                                        stage=_stage(c.topics[exp["topic_id"]]), desc=exp.get("usage", ""))
         if any(key == eid for key, _ in seen):
-            item = dict(item, id=f"{item['id']}-{rid}", desc=f"{rid} · 新运行待归纳")
+            item = dict(item, id=f"{item['id']}-{rid}", desc=f"{rid} · {'新结果待归纳' if rid in handoff.pending(c, eid) else '展示版本'}")
         seen.add((eid, digest))
         cards.append(dict(item, url=f"experiments/{eid}/runs/{rid}/comparison.html"))
     if len({_alias(g["id"]) for g in cards}) != len(cards):
@@ -195,9 +196,7 @@ def _topics(c, ed, aliases, chapters, gallery):
         item = ed["topics"].get(key, {})
         lead = item.get("notes", {}).get(c.digest(t["path"]), {})
         figures = [g["id"] for g in gallery if g.get("experiment") in t["experiments"]]
-        pending = [rid for eid in t["experiments"] for rid in c.experiments[eid]["runs"]
-                   if not c.experiments[eid]["sealed"] and rid not in t["body"]
-                   and rid not in c.topics[c.experiments[eid]["topic_id"]]["body"] and rid != t.get("featured_run")]
+        pending = [row["run"] for row in info["pending"]]
         refs = item.get("refs", [])
         for _, url in refs:
             target = posixpath.normpath(posixpath.join("research", url))
@@ -208,28 +207,33 @@ def _topics(c, ed, aliases, chapters, gallery):
                            question=item.get("question", t["title"]), summary=lead.get("summary", info["summary"]),
                            evidence=lead.get("evidence", " ".join(info["limitations"])), todo=lead.get("todo", info["next"]),
                            state=t["research_status"], review=info["states"]["decision_status"], repro=info["states"]["reproduction"],
-                           effect=t["effect_validation"], updated=t["updated"], refs=refs, pending=pending,
+                           effect=info["states"]["effect_validation"], updated=t["updated"], refs=refs, pending=pending,
                            gallery=list(dict.fromkeys(item.get("gallery", []) + figures)),
                            params=[k for k in item.get("params", []) if k in chapters],
                            experiments=t["experiments"], decisions=[d["id"] for d in info["decisions"]],
-                           decision_groups=info["decision_groups"],
+                           decision_groups=info["decision_groups"], decision_scopes=info["decision_scopes"],
                            handoff=handoff.render(info)))
     return topics + ed["history"]
 
 
 def _review(c, topics):
     result = []
+    related = {t["id"]: handoff.related(c, t["rid"]) for t in topics if t.get("rid")}
+    for group in grouped(c.changes):
+        subjects = group["subjects"]
+        names = sorted({s.split("/")[0] for s in subjects})
+        result.append(dict(subject="、".join(names), path=group["path"], versions=group,
+                           detail=f"{group['kind']} · {group['role']} · {len(subjects)} 项",
+                           action="按本次研究需要核对，历史版本差异不代表原件损坏。",
+                           topics=[k for k, refs in related.items() if refs.intersection(subjects)]))
     for issue in c.issues:
         if issue["level"] != "review" or issue.get("role") == "packages" or issue["code"] in {
+                "DEPENDENCIES_CHANGED", "VERSION_DRIFT", "REFERENCE_DRIFT",
                 "BASE_UNAVAILABLE", "DECISION_CHANGED", "SOURCE_UNAVAILABLE", "PENDING_RUN"}:
             continue
         scope = set(issue["scope"])
-        if issue["code"] == "VERSION_DRIFT":
-            text = "、".join(issue["changed"]) + " · " + issue["role"]
-        else:
-            text = issue["message"]
-        result.append(dict(subject=issue["subject"], detail=text, action=issue["action"], path=issue["path"],
-                           topics=[t["id"] for t in topics if t.get("rid") and scope & handoff.related(c, t["rid"])]))
+        result.append(dict(subject=issue["subject"], detail=issue["message"], action=issue["action"], path=issue["path"],
+                           topics=[k for k, refs in related.items() if scope & refs]))
     return sorted(result, key=lambda i: (i["subject"], i["detail"], i["path"]))
 
 

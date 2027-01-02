@@ -12,27 +12,36 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture
-def repo(tmp_path):
+def repo(tmp_path, request):
     root = tmp_path / "case"
-    raw = subprocess.check_output(["git", "archive", "--format=tar", "d99205c"], cwd=ROOT)
-    with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
-        tar.extractall(root, filter="data")
-    for relative in ("research/library", "research/views", "research/manage.py",
-                     "research/engines.py", "requirements-research.txt", ".gitignore"):
+    base = getattr(request, "param", "d99205c")
+    def git(*args):
+        subprocess.run(["git", "-c", "core.hooksPath=/dev/null", *args], cwd=root,
+                       capture_output=True, check=True)
+
+    sources = ["research/library", "research/views", "research/manage.py",
+               "research/engines.py", "requirements-research.txt", "tests/library", ".gitignore"]
+    if base == "9671a3f":
+        # A91 保留真实的已接受提交作父版本。仅测试临时目录有独立的候选快照。
+        subprocess.run(["git", "clone", "-q", "--no-hardlinks", "--no-checkout", ROOT, root], check=True)
+        git("checkout", "--detach", "-q", base)
+        sources.extend(["AGENTS.md", "README.md", "research/GUIDE.md"])
+    else:
+        raw = subprocess.check_output(["git", "archive", "--format=tar", base], cwd=ROOT)
+        with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
+            tar.extractall(root, filter="data")
+    for relative in sources:
         src = ROOT / relative
         if src.is_dir():
             shutil.copytree(src, root / relative, dirs_exist_ok=True)
         elif src.is_file():
             shutil.copy2(src, root / relative)
 
-    def git(*args):
-        subprocess.run(["git", *args], cwd=root, capture_output=True, check=True)
-
-    git("init", "-q")
-    git("add", ".")
-    git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
-        "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
-        "commit", "-qm", "fixture")
+    if base != "9671a3f":
+        git("init", "-q")
+        git("add", ".")
+        git("-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
+            "-c", "commit.gpgsign=false", "commit", "-qm", "fixture")
     return root
 
 

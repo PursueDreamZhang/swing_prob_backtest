@@ -27,17 +27,30 @@ def test_no_implicit_release_baseline(cli, repo):
     assert before == state(repo)
 
 
+@pytest.mark.parametrize("repo", ["d99205c", "9671a3f"], indirect=True)
 def test_release_clean_copy(repo, cli):
     base = git(repo, "rev-parse", "HEAD")
     cli("sync", "--write")
-    git(repo, "add", "research")
-    git(repo, "commit", "-qm", "views")
+    git(repo, "add", "research", "tests/library", "AGENTS.md", "README.md")
+    git(repo, "commit", "-qm", "fixture candidate")
+    assert git(repo, "status", "--porcelain") == ""
     before = state(repo)
     report = cli("doctor", "--release", "--base", base)
+    assert report["result"]["base_commit"] == base
+    assert report["coverage"]["history"]["checked"] == 110
+    assert report["coverage"]["history"]["failed"] == 0
     assert report["coverage"]["release"]["external"]["verified"] is False
     assert report["coverage"]["release"]["untracked"] == []
     assert all(i["level"] == "review" for i in report["issues"])
     assert state(repo) == before
+    # A91 两份历史资料都应在移除派生 HTML 后可重复生成。
+    pages = ("research/index.html", "research/interactive/index.html")
+    for name in pages:
+        (repo / name).unlink()
+    cli("sync", "--write")
+    after = state(repo)
+    assert all(before[p] == after[p] for p in pages)
+    cli("doctor", "--release", "--base", base)
     page = repo / "research/views/home.html"
     page.write_text(page.read_text() + "\n")
     before = state(repo)
@@ -137,3 +150,14 @@ def test_63_committed_deletion_and_index(repo, cli):
     git(repo, "commit", "-qam", "drop dependency")
     r = cli("doctor", "--release", "--base", base, code=3)
     assert "requirements-research.txt" in r["coverage"]["release"]["missing"]
+
+
+def test_88_ai_and_offline_entries(repo, cli):
+    base = git(repo, "rev-parse", "HEAD")
+    for name in ("AGENTS.md", "tests/library/offline.cjs", "tests/library/test_usage.py"):
+        path = repo / name
+        if path.exists():
+            path.unlink()
+    report = cli("doctor", "--release", "--base", base, code=3)
+    assert {"AGENTS.md", "tests/library/offline.cjs", "tests/library/test_usage.py"} <= set(
+        report["coverage"]["release"]["missing"])

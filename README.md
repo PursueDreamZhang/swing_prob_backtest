@@ -58,6 +58,19 @@ PY=.venv/bin/python
 
 交接时使用 `"$PY" -B -m research.library doctor --release --base "$ACCEPTED_COMMIT"`。基准由接收方提供。`sync --check` 和交接检查只读，退出 3 表示有待同步或待移交内容。写入位置、恢复与本机可选检查见[交接规范](research/GUIDE.md#保存研究与同步页面)。
 
+### 离线页面专项验收
+
+普通研究无需 Node。验收机另备 Node、Google Chrome 及 Playwright。在仓库根执行以下操作，依赖安装在独立临时目录。已有可解析的 Playwright 时可直接运行最后一行。
+
+```bash
+TOOLS="$(mktemp -d)"
+npm install --prefix "$TOOLS" --ignore-scripts playwright@1.57.0
+export NODE_PATH="$TOOLS/node_modules"
+node tests/library/offline.cjs
+```
+
+浏览器在断网模式下以 1440 和 390 两种宽度操作交互原件。缺依赖或没有对应操作断言时保留未验收状态。日常研究步骤和异常恢复见[交接规范](research/GUIDE.md)。
+
 ## 常用命令
 
 ```bash

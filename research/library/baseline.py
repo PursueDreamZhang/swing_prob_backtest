@@ -90,6 +90,10 @@ def _inventory(c, tree):
         if not match:
             continue
         key = match[1].decode()
+        if key.startswith("R-"):
+            level = re.search(rb"""(?m)^reproduction:\s*["']?(L[1-4])\b""", raw.partition(b"---")[2].partition(b"---")[0])
+            if level:
+                c.base_levels[key] = level[1].decode()
         current = (c.topics if key.startswith("R-") else c.decisions).get(key)
         if current is None:
             c.issue("RECORD_REMOVED", key, name, "历史专题或决定已丢失", "保留原编号和历史依据")

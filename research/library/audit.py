@@ -66,7 +66,7 @@ def _versions(c, subject, spec, record, path, required):
             if old != new:
                 c.issue("DEPENDENCIES_CHANGED", subject, path, f"{role} 依赖清单变化",
                         "核对新增、移除或变更用途的文件", level="review",
-                        added=sorted(new - old), removed=sorted(old - new))
+                        role=role, added=sorted(new - old), removed=sorted(old - new))
     return saved
 
 
@@ -104,6 +104,15 @@ def _run(c, spec, rid, required):
         listed.add("result.sha256")
         if c.resolve(rel + "/result.sha256").read_text().strip() != c.digest(rel + "/result.json"):
             fail("RUN_CHECKSUM", rel + "/result.sha256", "运行记录指纹不符")
+        if "usage" in record:
+            ref = record["usage"]
+            name = ref["path"]
+            if (reference or rid != spec["runs"][0] or spec.get("purpose") != "验证" or
+                    not re.fullmatch(r"research/usage/[^/]+\.json", name) or
+                    not c.digest(name) or c.digest(name) != ref["sha256"]):
+                fail("RUN_USAGE", rel + "/result.json", "运行引用的验证记录无效或版本变化")
+            else:
+                required.add(name)
     evidence = record["evidence_run"] if sealed else rid
     if sealed and (evidence != (reference or rid) or (eid, evidence) not in c.runs or
                    c.runs[eid, evidence]["outputs"] != outputs):
@@ -242,6 +251,10 @@ def release(c, explicit_base):
                     "从保留原始字节的提交或独立备份取回，按 versions 核对", level="release")
 
     names = c.required | set(OUTPUTS) | {"research/GUIDE.md", "research/manage.py", "research/core.py"}
+    names.update(("AGENTS.md", "README.md", "tests/library/offline.cjs", "tests/library/conftest.py"))
+    names.update(f"tests/library/test_{name}.py" for name in (
+        "usage", "reviews", "baseline", "handoff", "impact", "relations",
+        "scan", "views", "sync", "publish", "release"))
     for pattern in ("library/*.py", "views/*", "interactive/*.html"):
         names.update(p.relative_to(c.root).as_posix() for p in (c.root / "research").glob(pattern)
                      if p.is_file() and not p.name.startswith("."))

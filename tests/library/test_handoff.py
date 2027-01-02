@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 from research.library import handoff, scan
 
 QUESTION = "继续研究 Step 3 的板块转向确认问题"
@@ -107,3 +109,59 @@ def test_experiment_recovered_via_owner_even_if_list_not_updated(repo):
     result = handoff.handoff(c, QUESTION)
     assert "E-S3-011-003" in {e["id"] for e in result["experiments"]}
     assert "E-S3-011-003" in handoff.related(c, "R-S3-011")
+
+
+def test_80_82_limits_and_natural_headings(cli):
+    report = cli("handoff", "R-EXIT-001")["result"]
+    limits = " ".join(report["limitations"])
+    assert "BU2601" in limits and "负值" in limits and "账户" in limits
+    assert handoff.render(report).count(report["summary"]) == 1
+    note = handoff._notes({"body": "# 研究\n\n## 当前结论\n\n守住。\n\n## 反例与限制\n\n反例甲。\n反例乙。\n\n## 下一步\n\n查样本。"})
+    assert note["summary"] == "守住。" and note["next"] == "查样本。"
+    assert "反例乙" in str(note["limitations"])
+    assert "原文" in str(handoff._notes({"body": "内容"})["limitations"])
+
+
+@pytest.mark.parametrize("repo", ["9671a3f"], indirect=True)
+def test_75_81_82_current_decision_and_single_file_topic(repo, cli):
+    step = cli("handoff", QUESTION)["result"]
+    assert step["decision_groups"]["active"] == ["D-S3-004"]
+    assert "方案 A" in step["summary"] and "B、C" in step["summary"] and "对照" in step["summary"]
+    assert "未见行情" in step["next"] and "A、C" in step["next"]
+    path = repo / "research/topics/step-3/R-S3-099-note.md"
+    path.write_text("""---
+id: R-S3-099
+title: 仅有文字的研究
+step: 3
+updated: "2027-01-01"
+research_status: 研究中
+decision_status: 未决定
+implementation_status: 仅文字
+reproduction: L1
+effect_validation: 未验证
+experiments: []
+depends_on: {theory: [], calculation: [], decision: []}
+---
+# 仅有文字的研究
+## 当前结论
+只作假设。
+## 研究依据
+依据甲。
+## 反例与限制
+例乙。
+## 下一步
+查原件。
+""")
+    cli("sync", "--write")
+    r = cli("handoff", "R-S3-099")["result"]
+    assert (r["summary"], r["basis"], r["limitations"], r["next"]) == ("只作假设。", "依据甲。", ["例乙。"], "查原件。")
+    assert not any((repo / "research" / folder).exists() for folder in ("usage", "reviews", "work"))
+    path.write_text(path.read_text().replace("仅文字", "已完成程序验证"))
+    cli("sync", "--write")
+    cli("sync", "--check")
+    status = cli("doctor")["result"]["states"]["R-S3-099"]
+    assert status["implementation_status"] == "程序依据待核实"
+    assert status == cli("handoff", "R-S3-099")["result"]["states"]
+    data = json.loads((repo / "research/index.html").read_text().split('id="archive">')[1].split("</script>")[0])
+    card = next(t for t in data["topics"] if t.get("rid") == "R-S3-099")
+    assert status["implementation_status"] in card["handoff"]

@@ -2,7 +2,7 @@
 
 import csv
 from collections import defaultdict
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import PurePosixPath
 import re
@@ -136,6 +136,9 @@ def _archive(c, ds, exp, purpose):
 
 
 def _validate(c, row):
+    # 这些是检查结果，不能用用途文件里的旧值或手填值跳过检查。
+    for field in ("split_consistent", "archive_runs", "current_exposure", "binding"):
+        row.pop(field, None)
     fields(row, "dataset_id purpose")
     if row["purpose"] not in PURPOSES:
         raise ValueError("无法识别样本用途")
@@ -222,7 +225,10 @@ def _chronology(c, row, plan):
 def _source(c, row, keys):
     path = row.get("source_ref")
     if row["dataset_id"] in c.datasets:
-        return keys <= c.sample_keys.get(row["dataset_id"], set())
+        if not keys <= c.sample_keys.get(row["dataset_id"], set()):
+            return False
+        if path is None:
+            return True
     if (not isinstance(path, str) or path not in row["evidence_refs"]
             or path in (row.get("prior_record"), row.get("scope_ref"))):
         return False
@@ -286,7 +292,11 @@ def _exposure(c, row, keys, indexed, start, end, contracts):
         if old["record"] == row["record"]:
             continue
         if old.get("revealed_at") and row.get("revealed_at"):
-            if timestamp(old["revealed_at"]) > timestamp(row["revealed_at"]):
+            previous_time, current_time = timestamp(old["revealed_at"]), timestamp(row["revealed_at"])
+            if previous_time > current_time:
+                continue
+            if previous_time == current_time and any(keys & group for group in indexed[old["record"]].values()):
+                incomplete.update(contracts)
                 continue
         left, right = map(_day, old.get("signal_range") or (None, None))
         # 最后一条信号平仓或结束观察前，该段行情仍可能已被看到。
@@ -343,13 +353,15 @@ def _assess(c, row, keys, indexed):
     prior = prior and sequence is True
     complete = bool(not incomplete and start and keys and len(keys) == len(row.get("identity_keys") or ())
                     and {k[0] for k in keys} == contracts and row.get("observed_to") and post
-                    and row.get("experiment_id") in c.experiments and _source(c, row, keys)
+                    and row["binding"] and _source(c, row, keys)
                     and row.get("split_consistent", True) and sequence is not None)
     unfinished = plan.get("unfinished_policy") if prior else None
     timing = _calibration(row, keys, start, end, unfinished)
     overlap = bool(matches) or row["purpose"] in {"探索", "校准", "历史重放"}
     state = eligibility(overlap, complete and timing == "截止时已可知" and row["purpose"] == "验证", prior)
-    row.update(eligibility=state, warmup_overlap=warmup, matches=matches, calibration=timing,
+    exposed = overlap or bool(row.get("revealed_at") or row.get("archive_runs"))
+    row.update(eligibility=state, current_exposure="已使用" if exposed else "未知",
+               warmup_overlap=warmup, matches=matches, calibration=timing,
                unfinished_policy=unfinished, incomplete_contracts=sorted(incomplete | set(row["missing_keys"])))
     if row["purpose"] in {"验证", "校准"}:
         code = "SAMPLE_USED" if overlap else "SAMPLE_REVIEW"
@@ -358,8 +370,56 @@ def _assess(c, row, keys, indexed):
                 "核对实际推动、同批方案切分及揭示前凭据。", level="review", scope=[subject, row["dataset_id"]])
 
 
+def _binding(c, row, item, keys):
+    eid = row.get("experiment_id")
+    exp = c.experiments.get(eid)
+    if not exp or not item or exp["dataset_id"] != row["dataset_id"] or item["purpose"] != "验证":
+        return False
+    if exp.get("dataset_sha256") != c.digest(c.datasets[row["dataset_id"]]["path"]):
+        return False
+    # 送审与首跑去重使用相同范围，部分样本不能代替整次验证。
+    if (not keys or keys != c.sample_keys[row["dataset_id"]] or item["incomplete_contracts"]
+            or row["missing_keys"] or len(keys) != len(row["identity_keys"])):
+        return False
+    if any(i["level"] == "error" and {eid, row["dataset_id"]}.intersection(i["scope"]) for i in c.issues):
+        return False
+    bounds = list(map(_day, row.get("signal_range") or ()))
+    if bounds != item["signal_range"] or not all(bounds):
+        return False
+    if item["warmup_from"] and item["warmup_from"] != row["warmup_from"]:
+        return False
+    if item.get("outcome_source") and item["observed_to"]:
+        # 已归档的实际最晚出场日优先于手填的结果可知日。观察尾部可更长。
+        return all(row.get(k) and trading_mark(row[k])[0] >= item["observed_to"]
+                   for k in ("known_at", "observed_to"))
+    return not item["observed_to"] or (row.get("observed_to") and
+                                       trading_mark(row["observed_to"])[0] == item["observed_to"])
+
+
+def _same_event(c, row, keys):
+    """只有首次归档实际锁定的用途记录能代表该归档，不能靠事后同名或同题豁免。"""
+    eid = row["experiment_id"]
+    if not row["binding"] or not row["valid_evidence"] or not row.get("revealed_at"):
+        return False
+    runs = c.experiments[eid]["runs"]
+    if not runs:
+        return False
+    plan = _scope(c, row, "prior_record")
+    if not _prior(row, plan, _scope(c, row, "scope_ref"), keys) or not _chronology(c, row, plan):
+        return False
+    first = c.runs[eid, runs[0]]
+    try:
+        instant = datetime.strptime(runs[0], "RUN-%Y%m%dT%H%M%S%fZ").replace(tzinfo=UTC)
+    except ValueError:
+        return False
+    return (not first.get("comparison") and instant > timestamp(row["revealed_at"])
+            and first.get("usage") == {"path": row["record"], "sha256": c.digest(row["record"])}
+            and first.get("dataset_sha256") == c.experiments[eid]["dataset_sha256"])
+
+
 def check(c):
     indexed = {}
+    archives = {}
     c.sample_keys = defaultdict(set)
     for ds in c.datasets.values():
         experiments = [e for e in c.experiments.values() if e["dataset_id"] == ds["id"]]
@@ -381,8 +441,11 @@ def check(c):
                 keys = {}
             for group in keys.values():
                 c.sample_keys[ds["id"]].update(group)
+            if exp:
+                archives[exp["experiment_id"]] = item
             if purpose == "验证" and not exp.get("runs"):
                 continue
+            item["current_exposure"] = item["eligibility"]
             c.usage.append(item)
             indexed[item["record"]] = keys
     extra = list(records(c, "usage", _validate, by_topic=False))
@@ -393,10 +456,23 @@ def check(c):
         scope = {name.upper() for name in row.get("contract_scope") or ()}
         row["missing_keys"] = sorted(missing | (scope - {key[0] for key in keys}))
         indexed[path] = {path: keys}
+        if row["purpose"] == "验证":
+            eid = row.get("experiment_id")
+            item = archives.get(eid)
+            row["binding"] = bool(_binding(c, row, item, keys))
+            if not row["binding"]:
+                c.issue("USAGE_BINDING", eid or row["dataset_id"], path, "验证实验、数据版本或范围不符。",
+                        "按实际执行实验及冻结切分核对，方法引用不能代替实际输入。", level="review")
+            elif _same_event(c, row, keys):
+                row["archive_runs"] = c.experiments[eid]["runs"]
+                c.usage.remove(item)
+        else:
+            row["binding"] = False
         if row.get("split_id"):
             groups[row["split_id"]].append(row)
     for name, group in groups.items():
-        splits = {(r["warmup_from"], tuple(map(_day, r.get("signal_range") or ())), r.get("observed_to"))
+        splits = {(r["warmup_from"], tuple(map(_day, r.get("signal_range") or ())), r.get("observed_to"),
+                   str((_scope(c, r, "prior_record") or {}).get("unfinished_policy")))
                   for r in group}
         if len(splits) > 1:
             for r in group:

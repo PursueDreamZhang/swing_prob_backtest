@@ -168,9 +168,7 @@ def _field_changes(c, topics, experiments, docs):
             value = card.get(ui)
             if field == "decision_status" and value == "已采纳":
                 value = "用户采纳"
-            expected = str(source.get(field))
-            if field == "decision_status" and c.decision_groups.get(tid, {}).get("conflicts"):
-                expected = "决定冲突待核对"
+            expected = str(c.states.get(tid, {}).get(field, source.get(field)))
             compare(tid, field, expected, value)
     for did, item in c.decisions.items():
         doc = docs.get(item["path"].removeprefix("research/"))

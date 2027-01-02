@@ -6,7 +6,7 @@ from research import manage
 from research.engines import ENGINES
 
 from .formats import evidence_valid, fields, hashes, strings, timestamp
-from .handoff import related
+from .handoff import STATES, related
 from .scan import records
 
 
@@ -65,7 +65,14 @@ def _validate(c, row):
     fields(row, "subject role path method reviewer reviewed_at outcome limitations")
     strings(row.get("resolves", []), "resolves")
     timestamp(row["reviewed_at"])
-    hashes({k: row.get(k) for k in ("before_digest", "after_digest")}, "版本")
+    if not {"before_digest", "after_digest"} <= row.keys():
+        raise ValueError("复核必须列明前后版本")
+    pair = {k: row[k] for k in ("before_digest", "after_digest")}
+    if row["role"].startswith("dependency."):
+        pair = {k: v for k, v in pair.items() if v is not None}
+        if len(pair) != 1:
+            raise ValueError("依赖增减必须明确哪一侧不存在")
+    hashes(pair, "版本")
     c.resolve(row["path"])
     if row["outcome"] not in {"一致", "存在差异", "无法验证"}:
         raise ValueError("未识别的核对结论")
@@ -77,17 +84,17 @@ def _validate(c, row):
                 "恢复原始证据或追加新复核。", level="review")
 
 
-def _closed(c, issue, path):
+def _closed(c, issue, path, membership=None):
     subject = issue["subject"]
     if issue["code"] == "REFERENCE_DRIFT":
         role = "dataset.reference"
         before = c.datasets[subject]["reference_at_archive"][path]
     else:
-        role = "run." + issue["role"]
+        role = ("dependency." if membership else "run.") + issue["role"]
         versions = c.runs[tuple(subject.split("/"))]["versions"]
         before = versions.get(issue["role"], {}).get(path)
     change = dict(subject=subject, role=role, path=path, before_digest=before,
-                  after_digest=c.digest(path), closed=False, reviews=[])
+                  after_digest=None if membership == "removed" else c.digest(path), closed=False, reviews=[])
     rows = {r["record"]: r for r in c.reviews if r.get("kind") != "reproduction"
             and all(r.get(k) == change[k] for k in IDENTITY)}
     change["reviews"] = sorted(rows)
@@ -128,6 +135,55 @@ def _closed(c, issue, path):
     return change["closed"]
 
 
+def _states(c, key, topic):
+    """只核对归档及可执行路径，不执行正文命令，不把程序测试当账户结果。"""
+    state = {k: topic[k] for k in STATES}
+    codes = {i["code"] for i in c.issues if i["subject"] == key}
+    if "REPRODUCTION_UNVERIFIED" in codes:
+        state["reproduction"] = "独立复现待核实"
+    if codes & {"UNSUPPORTED_ADOPTION", "DECISION_STATE"}:
+        state["decision_status"] = "采纳依据待核实"
+    if c.decision_groups.get(key, {}).get("conflicts"):
+        state["decision_status"] = "决定冲突待核对"
+
+    paths = topic["depends_on"]["calculation"]
+    program = any(p.startswith("src/") and p.endswith(".py") and c.digest(p) for p in paths)
+    tests = [p for p in paths if p.startswith("tests/") and p.endswith(".py") and c.digest(p)]
+    command = any("pytest " in line and any(p in line for p in tests) for line in topic["body"].splitlines())
+    impl = state["implementation_status"]
+    if impl in ("正式程序", "已完成程序验证") and (not program or (impl == "已完成程序验证" and not command)):
+        state["implementation_status"] = "程序依据待核实"
+        c.issue("IMPLEMENTATION_UNVERIFIED", key, topic["path"], "正式程序或验证路径不足。",
+                "核对关联的正式代码、测试与命令。", level="review")
+    if state["reproduction"] == "L3":
+        examples = program and command and any(
+            key in ds.get("tables", {}).get(PurePosixPath(name).name, {}).get("topics", [])
+            and PurePosixPath(name).name in topic["body"]
+            and c.digest(name if "/" in name else PurePosixPath(ds["path"]).with_name(name).as_posix()) == digest
+            for ds in c.datasets.values() if ds["id"] in paths for name, digest in ds["files"].items()
+        )
+
+        def executable(eid):
+            e = c.experiments.get(eid, {})
+            if e.get("engine") not in ENGINES or not e.get("runs") or e["sealed"]:
+                return False
+            first = c.runs[eid, e["runs"][0]]
+            return (first.get("environment", {}).get("python") and first.get("command")
+                    and not any(i["level"] == "error" and {eid, e["dataset_id"]}.intersection(i["scope"])
+                                for i in c.issues))
+
+        if not examples and not any(executable(eid) for eid in topic["experiments"]):
+            state["reproduction"] = "可执行依据待核实"
+            c.issue("L3_UNVERIFIED", key, topic["path"], "未找到可恢复实验或规则算例的核验路径。",
+                    "核查输入、程序与复算命令。", level="review" if c.base_levels.get(key) == "L3" else "error")
+    # 当前登记的三类引擎均未提供账户级证据。新增验证等级必须同时实现相应核验器。
+    if state["effect_validation"] not in {"未验证", "过程指标", "样本内逐笔结果"}:
+        state["effect_validation"] = "效果依据待核实"
+        c.issue("EFFECT_UNVERIFIED", key, topic["path"], "该效果声明没有可核验的对应证据。",
+                "核对效果范围，逐笔结果不能支持账户或独立样本外声明。")
+    return state
+
+
 def check(c):
     c.reviews = list(records(c, "reviews", _validate))
     for key, topic in c.topics.items():
@@ -138,14 +194,38 @@ def check(c):
         if not required or not required <= covered:
             c.issue("REPRODUCTION_UNVERIFIED", key, topic["path"], "L4 缺少有效独立复算证据。",
                     "补充独立执行和复核依据，封存版只作历史追溯。", missing=sorted(required - covered))
+    c.states = {key: _states(c, key, t) for key, t in c.topics.items()}
     issues, c.issues = c.issues, []
+    removed = {(i["subject"], i["role"], p) for i in issues if i["code"] == "DEPENDENCIES_CHANGED"
+               for p in i["removed"]}
     for issue in issues:
         if issue["code"] == "REFERENCE_DRIFT":
             if _closed(c, issue, issue["path"]):
                 continue
+        elif issue["code"] == "DEPENDENCIES_CHANGED":
+            issue = dict(issue)
+            for side in ("added", "removed"):
+                issue[side] = [p for p in issue[side] if not _closed(c, issue, p, side)]
+            if not issue["added"] and not issue["removed"]:
+                continue
         elif issue["code"] == "VERSION_DRIFT" and isinstance(issue["changed"], list):
-            remaining = [p for p in issue["changed"] if not _closed(c, issue, p)]
+            remaining = [p for p in issue["changed"] if (issue["subject"], issue["role"], p) not in removed
+                         and not _closed(c, issue, p)]
             if not remaining:
                 continue
             issue = dict(issue, changed=remaining)
         c.issues.append(issue)
+
+
+def grouped(changes):
+    """只合并展示。每个对象仍然单独取证、关闭或重开。"""
+    groups = {}
+    for ch in changes:
+        if ch["closed"]:
+            continue
+        key = tuple(ch[k] for k in (*IDENTITY[1:], "status"))
+        groups.setdefault(key, []).append(ch["subject"])
+    for (role, path, before, after, status), subjects in groups.items():
+        kind = ("新增" if before is None else "移除") if role.startswith("dependency.") else "版本变化"
+        yield dict(role=role, path=path, before_digest=before, after_digest=after, status=status,
+                   kind=kind, subjects=sorted(subjects))

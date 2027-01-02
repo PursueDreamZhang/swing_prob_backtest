@@ -3,6 +3,9 @@
 from collections import defaultdict, deque
 from pathlib import PurePosixPath
 
+from research import manage
+from research.engines import ENGINES
+
 ACTIONS = {
     "sealed.archive": "核对封存清单。原件不能覆盖，差异在副本排查。",
     "dataset.files": "核对冻结输入与版本，修正选样需另建数据集。",
@@ -85,6 +88,10 @@ def _edges(c):
         path = exp["path"]
         yield _edge(eid, exp["topic_id"], "experiment.owner", path, "topic_id")
         yield _edge(eid, exp["dataset_id"], "experiment.dataset", path, "dataset_id")
+        if exp.get("engine") in ENGINES and exp["dataset_id"] in c.datasets and not exp["sealed"]:
+            for role, names in manage.dependencies(exp, c.datasets[exp["dataset_id"]]).items():
+                for name in names:
+                    yield _edge(eid, name, "current." + role, "research/manage.py", "dependencies." + role)
         if exp["sealed"]:
             archive = str(PurePosixPath(path).with_name("archive.json"))
             for name, digest in exp["archive_files"].items():
@@ -94,6 +101,8 @@ def _edges(c):
         base = f"research/experiments/{eid}/runs/{rid}"
         path = f"{base}/result.json"
         yield _edge(eid, key, "experiment.run", path, "experiment")
+        if isinstance(run.get("usage"), dict) and isinstance(run["usage"].get("path"), str):
+            yield _edge(key, run["usage"]["path"], "run.usage", path, "usage.path", run["usage"].get("sha256"))
         if run.get("comparison"):
             yield _edge(key, f"{eid}/{run['comparison']}", "run.comparison", path, "comparison")
         stored = run.get("evidence_run") or rid
@@ -159,11 +168,14 @@ def impact(c, query: str) -> dict:
                          and bool(first.get("sha256")) and c.digest(target) != first["sha256"]
                          and all(e["role"] in {"experiment.run", "topic.experiment"}
                                  for e in edges[1:]))
-            shortest[key] = dict(nodes=route, edges=edges, other_sources=0, recompute=recompute,
-                                 action=ACTIONS.get(first["role"], "核对原件、引用和适用范围。"))
+            action = ACTIONS.get(first["role"], "核对原件、引用和适用范围。")
+            if first["role"].startswith("current."):
+                action = "当前定义引用，历史实际使用请查 run.*。"
+            shortest[key] = dict(nodes=route, edges=edges, other_sources=0, recompute=recompute, action=action)
             queue.append((route, edges, version))
     paths = list(shortest.values())
     return {"matched": True, "target": target, "candidates": [], "direct": _groups(paths, True),
+            "changes": [row for row in c.changes if row["path"] == target],
             "indirect": _groups(paths, False), "paths": paths}
 
 
@@ -171,6 +183,9 @@ def render(result) -> str:
     lines = [f"# 影响追踪　`{result['target']}`"]
     if not result["matched"]:
         return lines[0] + "\n\n未唯一定位，请核对编号或使用完整仓库相对路径。"
+    for row in result["changes"]:
+        if row["role"].startswith("dependency."):
+            lines.append(f"- 相对 {row['subject']} {'新增' if row['before_digest'] is None else '移除'} {row['role']}")
     for name, label in (("direct", "直接引用"), ("indirect", "间接关联")):
         lines.extend(["", "## " + label, ""])
         for role, ids in result[name].items():

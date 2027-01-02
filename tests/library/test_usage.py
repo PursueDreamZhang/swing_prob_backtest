@@ -28,6 +28,7 @@ def sample():
 
 
 def files(repo, row, **changes):
+    validation(repo, row)
     keys = {k: row[k] for k in SCOPE}
     refs = row["evidence_refs"]
     path = row["source_ref"] = "research/usage/evidence/new-sample.json"
@@ -231,7 +232,7 @@ def test_53_distinct_bound_proofs(repo, cli, case):
     elif case == "policy":
         files(repo, row, unfinished_policy="")
     else:
-        del row["source_ref"]
+        row["source_ref"] = "research/usage/evidence/unknown.json"
     assert inspect(repo, cli, row)["eligibility"] != "可提交独立性复核"
 
 
@@ -251,3 +252,137 @@ def test_54_future_and_weekend_calendar(repo, cli):
     assert inspect(repo, cli, row)["eligibility"] == "可提交独立性复核"
     row["evidence_refs"][name] = put(repo, name, {"20260706": "20260706"})
     assert inspect(repo, cli, row)["eligibility"] == "未知"
+
+
+def validation(repo, row, extra=()):
+    """隔离副本里的新口径，不把旧 003 的输入冒充成验证数据。"""
+    base = "research/datasets/" + row["dataset_id"]
+    name = base + "/entries.csv"
+    entry = row["identity_keys"][0]
+    p = repo / name
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(",".join(entry) + "\n" + "".join(
+        ",".join(str(item[k]) for k in entry) + "\n" for item in (entry, *extra)))
+    selection = dict(start=row["signal_range"][0], last_signal=row["signal_range"][1],
+                     history_start=row["warmup_from"], last_observation=row["observed_to"].split()[0])
+    digest = put(repo, base + "/dataset.json", dict(id=row["dataset_id"], purpose="验证",
+                 selection=selection, files={name: hashlib.sha256(p.read_bytes()).hexdigest()}))
+    eid = row["experiment_id"] = "E-S3-011-099"
+    put(repo, f"research/experiments/{eid}/experiment.json",
+        dict(experiment_id=eid, topic_id="R-S3-011", engine="fixture", question="验证",
+             purpose="验证", dataset_id=row["dataset_id"], dataset_sha256=digest, selection=selection))
+    topic = next(repo.glob("research/topics/*/R-S3-011*.md"))
+    if eid not in topic.read_text():
+        topic.write_text(topic.read_text().replace("experiments: [", f"experiments: [{eid}, "))
+
+
+def test_67_70_validation_lifetime(repo):
+    from research.library import scan, usage
+    row = sample()
+    files(repo, row)
+    path = "research/usage/single.json"
+    digest = put(repo, path, row)
+    eid = row["experiment_id"]
+    first = "RUN-20260704T050000000000Z"
+    repeat = "RUN-20260704T060000000000Z"
+    runs = {}
+
+    def assess():
+        c = scan.scan(repo)
+        e = c.experiments[eid]
+        e["runs"] = list(runs)
+        for rid, run in runs.items():
+            c.runs[eid, rid] = dict(id=rid, experiment=eid, dataset=row["dataset_id"],
+                                     dataset_sha256=e["dataset_sha256"], **run)
+        usage.check(c)
+        return {r["record"]: r for r in c.usage}
+
+    assert assess()[path]["eligibility"] == "可提交独立性复核"
+    runs[first] = dict(comparison=None, usage={"path": path, "sha256": digest})
+    result = assess()
+    assert result[path]["eligibility"] == "可提交独立性复核"
+    assert result[path]["current_exposure"] == "已使用"
+    assert len([r for r in result.values() if r.get("experiment_id") == eid]) == 1
+    runs[repeat] = dict(comparison=first, matched={"calculation": True})
+    assert assess()[path]["eligibility"] == "可提交独立性复核"
+    later = "research/usage/later.json"
+    put(repo, later, dict(row, revealed_at="2026-07-05T14:00:00+08:00"))
+    assert assess()[later]["eligibility"] == "已使用"
+    assert assess()[path]["eligibility"] == "可提交独立性复核"
+    put(repo, later, row)
+    assert assess()[path]["eligibility"] != "可提交独立性复核"
+    (repo / later).unlink()
+    runs[first]["usage"]["sha256"] = "0"*64
+    assert assess()[path]["eligibility"] != "可提交独立性复核"
+    runs[first]["usage"]["sha256"] = digest
+    runs["RUN-20260701T010000000000Z"] = runs.pop(first)
+    assert assess()[path]["eligibility"] != "可提交独立性复核"
+
+
+def test_71_actual_experiment_must_match(repo, cli):
+    row = sample()
+    files(repo, row)
+    report = inspect(repo, cli, dict(row, experiment_id=EID))
+    assert report["eligibility"] == "未知"
+    assert "USAGE_BINDING" in str(cli("doctor")["issues"])
+    # 事前凭据只覆盖其中一段推动时，首跑之前也不能宣称整个实验可以送审。
+    validation(repo, row, extra=[dict(row["identity_keys"][0], E="2258")])
+    assert inspect(repo, cli, row)["eligibility"] == "未知"
+
+
+def test_67_end_to_end_frozen_validation(repo, cli):
+    """仅测试副本新建单笔合成切片，真实执行 run、--compare、归档和重读。"""
+    import subprocess
+    import sys
+    eid, ds = "E-EXIT-001-099", "DS-EXIT-001-099"
+    source = repo / "research/datasets/DS-EXIT-001-001"
+    base = f"research/datasets/{ds}"
+    (repo / base).mkdir()
+    spec = json.loads((repo / "research/experiments/E-EXIT-001-001/experiment.json").read_text())
+    spec["selection"].update(first="20260701", last="20260701")
+    inputs = {}
+    for name in ("signals.csv", "paths.csv", "specs.csv"):
+        header, *lines = (source / name).read_text().splitlines()
+        if name == "signals.csv":
+            lines = lines[:1]
+        if name == "paths.csv":
+            lines = [s for s in lines if s.startswith("TA2509/1/20250515/")]
+        data = ("\n".join([header, *lines]) + "\n").replace("TA2509", "TA2609")
+        for orig, day in zip(["20250515", "20250516", "20250519"], ["20260701", "20260702", "20260703"]):
+            data = data.replace(orig, day)
+        (repo / base / name).write_text(data)
+        inputs[base + "/" + name] = hashlib.sha256(data.encode()).hexdigest()
+    version = put(repo, base + "/dataset.json", dict(id=ds, selection=spec["selection"], purpose="验证", files=inputs))
+    spec.update(experiment_id=eid, dataset_id=ds, dataset_sha256=version, purpose="验证",
+                controls=dict(signals=1, fills=1, scenarios=4))
+    put(repo, f"research/experiments/{eid}/experiment.json", spec)
+    topic = next(repo.glob("research/topics/exit/R-EXIT-001*.md"))
+    topic.write_text(topic.read_text().replace("experiments: [", f"experiments: [{eid}, "))
+    identity = dict(instrument_id="TA2609", direction=1, entry_date="20260701",
+                    entry_time="14:26:15.000", entry_price=4812)
+    scope = dict(contract_scope=["TA2609"], signal_range=["20260701"]*2, identity_keys=[identity])
+    prior, post, path = [f"research/usage/{s}.json" for s in ("evidence/plan", "evidence/post", "trial")]
+    digest = put(repo, prior, dict(scope, recorded_at="2026-07-01T14:30:00+08:00", choice="TA2609",
+                                   candidates=["TA2609"], rejected={}, reason="模拟", visible_to="20260701 14:27",
+                                   unfinished_policy="单列"))
+    timing = dict(revealed_at="2026-07-04T12:30:00+08:00", known_at="20260703 15:00", observed_to="20260703 15:00")
+    after = put(repo, post, dict(scope, **timing, prior_digest=digest))
+    put(repo, path, dict(scope, **timing, experiment_id=eid, dataset_id=ds, purpose="验证", prior_record=prior,
+                         scope_ref=post, evidence_refs={prior: digest, post: after}))
+
+    def check(n):
+        data = cli("handoff", "R-EXIT-001")["result"]
+        [item] = [r for r in data["usage"] if r.get("experiment_id") == eid]
+        assert item["eligibility"] == "可提交独立性复核" and item["current_exposure"] == "已使用"
+        assert len(item.get("archive_runs", [])) == n
+        assert len([r for r in data["pending"] if r["experiment"] == eid]) == int(n > 0)
+
+    check(0)
+    cmd = [sys.executable, "-B", "-m", "research.manage", "run", eid, "fixture"]
+    rid = json.loads(subprocess.check_output(cmd + ["--usage", path], cwd=repo))[eid]["run"]
+    check(1)
+    subprocess.check_output(cmd + ["--compare", rid], cwd=repo)
+    check(2)
+    cli("sync", "--check")
+    (repo / path).write_bytes((repo / path).read_bytes() + b"\n")
+    assert "RUN_USAGE" in str(cli("doctor", code=1)["issues"])

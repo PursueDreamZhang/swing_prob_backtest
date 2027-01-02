@@ -195,6 +195,12 @@ def _publish(directory, identifier, files, definition, before, comparison):
                 "发布前实验定义或依赖变化，已保留待排查副本")
         if comparison:
             require(verify_run(runs / comparison["id"]) == comparison, "复算基准变化")
+        binding = json.loads(files["result.json"]).get("usage")
+        if binding:
+            path = ROOT / binding["path"]
+            require(not any(runs.glob("RUN-*")), "仅首次验证运行可绑定用途记录")
+            require(path.resolve() == path and sha(path.read_bytes()) == binding["sha256"],
+                    "发布前验证用途记录变化")
         runs.mkdir(exist_ok=True)
         require(staged.stat().st_dev == runs.stat().st_dev, "暂存与正式目录不在同一文件系统")
         promote(staged, runs / identifier)
@@ -206,11 +212,24 @@ def _publish(directory, identifier, files, definition, before, comparison):
         print(f"{identifier} 已归档，暂存目录清理失败，保留 {batch} · {exc}", file=sys.stderr)
 
 
-def run(directory, author, compare=None):
+def run(directory, author, compare=None, usage=None):
     require(author.strip(), "缺少执行者")
     require(not (directory / "archive.json").exists(), "首版已封存，不能向旧实验写入")
     definition = (directory / "experiment.json").read_bytes()
     spec, meta, data = inputs(directory)
+    if usage:
+        path = ROOT / usage
+        require(path.parent == BASE / "usage" and path.resolve() == path and path.suffix == ".json"
+                and str(path.relative_to(ROOT)) == usage,
+                "验证用途记录必须位于 research/usage/")
+        require(not any((directory / "runs").glob("RUN-*")), "仅首次验证运行可绑定用途记录")
+        raw = path.read_bytes()
+        event = json.loads(raw)
+        require(not compare and event["purpose"] == spec.get("purpose") == "验证" and
+                event["dataset_id"] == meta["id"] and event["experiment_id"] == directory.name,
+                "首次验证须匹配实验和数据版本，普通复算只指定 --compare")
+        revealed = datetime.fromisoformat(event["revealed_at"])
+        require(revealed.tzinfo is not None and revealed <= datetime.now(UTC), "验证尚未揭示或时间无效")
     before = versions(dependencies(spec, meta))
     require(json.loads(definition) == spec and sha(definition) in before["definition"].values(),
             "读取期间实验定义变化")
@@ -252,6 +271,9 @@ def run(directory, author, compare=None):
         "comparison": compare,
         "matched": matched,
     }
+    if usage:
+        record["usage"] = {"path": usage, "sha256": sha(raw)}
+        record["command"] = shlex.join([*command, "--usage", usage])
     files["result.json"] = pack(record)
     files["result.sha256"] = (sha(files["result.json"]) + "\n").encode()
     _publish(directory, identifier, files, definition, before, old)
@@ -300,6 +322,7 @@ def main():
         if action == "run":
             p.add_argument("author")
             p.add_argument("--compare")
+            p.add_argument("--usage", help="首次验证已揭示的用途记录，如 research/usage/check.json")
     args = parser.parse_args()
     dirs = [EXPERIMENTS / args.experiment] if args.experiment else sorted(EXPERIMENTS.glob("E-*"))
     out = {}
@@ -309,7 +332,7 @@ def main():
         else:
             require(not (directory / "archive.json").exists(), "首版已封存，使用 E-S3-011-002")
             out[directory.name] = (
-                rebuild(directory) if args.action == "rebuild" else run(directory, args.author, args.compare)
+                rebuild(directory) if args.action == "rebuild" else run(directory, args.author, args.compare, args.usage)
             )
     print(pack(out).decode(), end="", flush=True)
     if args.action == "run":

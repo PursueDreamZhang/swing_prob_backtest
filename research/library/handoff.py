@@ -1,6 +1,7 @@
 """从专题、实验与逐次结果形成交接。不读取首页，也不执行分析模块。"""
 
 import csv
+import json
 import re
 from datetime import date
 from pathlib import PurePosixPath
@@ -56,33 +57,36 @@ def _plain(text):
 
 def _notes(topic):
     body = topic["body"]
-    block = re.search(r"^## 当前交接\s*$([\s\S]*?)(?=^## |\Z)", body, re.M)
-    if block:
-        pairs = re.findall(r"^[-*] +([^：:\n]+)[：:](.*)$", block[1], re.M)
-        fields = {name: _plain(value) for name, value in pairs}
-        return {
-            "summary": fields.get("已完成", UNKNOWN),
-            "limitations": [fields.get("反例与限制", UNKNOWN)],
-            "next": fields.get("下一步", UNKNOWN),
-            "done_when": fields.get("完成条件", UNKNOWN),
-            "basis": fields.get("依据", UNKNOWN),
-        }
+    sections = dict(re.findall(r"^## +([^\n]+)\n([\s\S]*?)(?=^## |\Z)", body, re.M))
+    pairs = re.findall(r"^[-*] +([^：:\n]+)[：:](.*)$", sections.get("当前交接", ""), re.M)
+    fields = {name: _plain(value) for name, value in pairs}
     lines = body.splitlines()
     lead = next((x for x in lines if x and not x.startswith(("#", "[", "|", "`"))), UNKNOWN)
     lead = re.sub(r"(?:\[[^\]]+\]\([^)]+\)\s*[· ]*\s*)+$", "", lead)
     task = next((x for x in reversed(lines)
                  if "**未完成。**" in x or "**待验证。**" in x or "下一步" in x), UNKNOWN)
-    examples = [_plain(x) for x in lines
-                if x.startswith(("**反例", "- **等有", "- **边界例子"))]
+    examples = [_plain(x) for x in lines if x.startswith(
+        ("**反例", "- **等有", "- **边界例子", "**敏感性检查", "**边界待定"))
+        or "不能当作" in x or "现有数据不足以" in x]
+    if "反例与限制" in fields:
+        examples = [fields["反例与限制"]]
+    elif "反例与限制" in sections:
+        examples = [_plain(line) for line in sections["反例与限制"].splitlines() if line.strip()]
     if not examples:
         section = re.search(r"^## 反例[^\n]*\n+([^\n]+)", body, re.M)
         if section:
             examples.append(_plain(section[1]))
-    return {
-        "summary": topic.get("summary") or _plain(lead),
-        "limitations": examples or [UNKNOWN],
-        "next": re.sub(r"^(?:未完成|待验证)。\s*", "", _plain(task)),
+    notes = {
+        "summary": fields.get("已完成") or _plain(sections.get("当前结论", "")) or topic.get("summary") or _plain(lead),
+        "limitations": examples or ["未自动识别反例与限制，请查专题原文。"],
+        "next": fields.get("下一步") or _plain(sections.get("下一步", "")) or
+                re.sub(r"^(?:未完成|待验证)。\s*", "", _plain(task).split("下一步")[-1]) or UNKNOWN,
     }
+    for key, name, heading in (("done_when", "完成条件", "完成条件"), ("basis", "依据", "研究依据")):
+        value = fields.get(name) or _plain(sections.get(heading, ""))
+        if value:
+            notes[key] = value
+    return notes
 
 
 def _tables(c, key):
@@ -162,6 +166,26 @@ def _topic_header(topic):
     return {k: topic[k] for k in ("id", "title", "path", "step", "updated")}
 
 
+def pending(c, eid):
+    """同一实验按输入、逐表明细及摘要归并。仅主专题的引用能归纳主实验。"""
+    exp = c.experiments[eid]
+    if exp["sealed"] or exp["topic_id"] not in c.topics:
+        return []
+    owner = c.topics[exp["topic_id"]]
+    by_result = {}
+    for rid in exp["runs"]:
+        run = c.runs[eid, rid]
+        csvs = {p: h for p, h in run["outputs"].items() if p.endswith(".csv")}
+        # 无明细或有证据错误的记录不能靠相同摘要合并。
+        if any(i["level"] == "error" and (i["subject"] == eid or f"{eid}/{rid}" in i["scope"])
+               for i in c.issues):
+            continue
+        signature = json.dumps([run["dataset_sha256"], csvs, run["summary"]], sort_keys=True) if csvs else rid
+        by_result.setdefault(signature, []).append(rid)
+    return [ids[0] for ids in by_result.values()
+            if not any(r in owner["body"] or r == owner.get("featured_run") for r in ids)]
+
+
 def handoff(c, query: str) -> dict:
     key, candidates = _rank(c, query)
     if not key or key in c.collisions:
@@ -171,7 +195,10 @@ def handoff(c, query: str) -> dict:
     experiments = _experiment_ids(c, key)
     scope_keys = related(c, key)
     result = {
-        "matched": True, "topic": _topic_header(t), "states": {k: t[k] for k in STATES},
+        "matched": True, "topic": _topic_header(t), "states": c.states.get(key, {k: t[k] for k in STATES}),
+        "decision_scopes": c.decision_scopes.get(key, {}),
+        "pending": [{"experiment": eid, "run": rid} for eid in experiments if eid in c.experiments
+                    and c.experiments[eid]["topic_id"] == key for rid in pending(c, eid)],
         "decision_groups": c.decision_groups.get(key, {}),
         "reviews": [r for r in c.reviews if r["topic_id"] == key or r["subject"] in scope_keys],
         "work": [r for r in c.work if r["topic_id"] == key],
@@ -184,13 +211,6 @@ def handoff(c, query: str) -> dict:
                     if tid != key and set(experiments).intersection(other["experiments"])],
         **_notes(t),
     }
-    codes = {x["code"] for x in c.issues if x["subject"] == key}
-    if "REPRODUCTION_UNVERIFIED" in codes:
-        result["states"]["reproduction"] = "独立复现待核实"
-    if codes & {"UNSUPPORTED_ADOPTION", "DECISION_STATE"}:
-        result["states"]["decision_status"] = "采纳依据待核实"
-    if result["decision_groups"].get("conflicts"):
-        result["states"]["decision_status"] = "决定冲突待核对"
     for did in dict.fromkeys([*t["depends_on"]["decision"],
                              *(did for did, d in c.decisions.items() if key in d["topics"])]):
         d = c.decisions.get(did)
@@ -246,11 +266,13 @@ def _experiments(result):
         if not e["sealed"] and isinstance(e["variants"], dict):
             yield from (f"- {name}　{value}" for name, value in e["variants"].items())
         yield ""
-        for row in result["evidence"]:
-            if row["experiment"] != eid:
-                continue
+        rows = [row for row in result["evidence"] if row["experiment"] == eid]
+        if len(rows) > 3:
+            yield f"共 {len(rows)} 次运行，完整清单见 handoff --format json。"
+            rows = [r for r in rows if r is rows[0] or r is rows[-1] or r.get("metrics") and not r.get("links")]
+        for row in rows:
             yield from row.get("metrics", [])
-            label = "复算" if row["comparison"] else "首跑"
+            label = "复算" if row["comparison"] else "运行"
             links = [f"[{label} {row['id']}]({row['path']})"]
             for name, path in row.get("links", {}).items():
                 links.append(f"[{name}]({path})")
@@ -265,22 +287,32 @@ def render(result) -> str:
         return "\n".join(["未唯一定位，以下为候选专题。" if result["candidates"] else "未找到匹配专题。"]
                          + [f"- [{t['id']}]({t['path']})　{t['title']}" for t in result["candidates"]])
     t = result["topic"]
+    limits = [line for line in result["limitations"] if line != result["summary"]]
     lines = [
         f"# [{t['id']}]({t['path']})　{t['title']}", "",
         " / ".join(result["states"][k] for k in STATES) + f"　·　{t['updated']} 更新", "",
         str(result["summary"]), "", f"**下一步**　{result['next']}", "",
         *(f"**{label}**　{result[k]}" for label, k in (("完成条件", "done_when"), ("依据", "basis")) if k in result),
-        "## 反例与限制", "", *("- " + x for x in result["limitations"]), "", "## 相关决定与适用范围", "",
     ]
+    if limits:
+        lines += ["## 反例与限制", "", *("- " + x for x in limits), ""]
+    lines += ["## 相关决定与适用范围", ""]
     labels = {"active": "本题生效", "superseded": "已被替代", "conflicts": "范围冲突",
               "schedule": "仅验证安排", "pending": "待同步", "references": "关联参考"}
     kinds = {did: labels[group] for group, ids in result["decision_groups"].items() for did in ids}
+    for scope, ids in result["decision_scopes"].items():
+        lines.append(f"- {scope} · {'生效' if len(ids) == 1 else '冲突待核对'} · {'、'.join(ids)}")
     for d in result["decisions"]:
         label = f"[{d['id']}]({d['path']})" if d.get("path") else d["id"]
         note = kinds.get(d["id"], d["status"]) if d["status"] == "已生效" else d["status"]
         lines.append(f"- {label}　{note}。{d.get('scope', '')}")
     if not result["decisions"]:
         lines.append("本题未登记决定依赖。")
+    if result["pending"]:
+        lines += ["", "## 新结果待归纳", ""]
+        for row in result["pending"]:
+            path = f"research/experiments/{row['experiment']}/runs/{row['run']}/result.json"
+            lines.append(f"- {row['experiment']} · [{row['run']}]({path})")
     lines += ["", " · ".join(f"[{PurePosixPath(p).name}]({p})" for p in result["theory"])]
     if result["work"]:
         lines += ["", "## 协作交接", ""]
@@ -298,7 +330,7 @@ def render(result) -> str:
                 continue
             label = "已处理" if r.get("resolved") else "已闭合" if r["closed"] else "未闭合" if r["valid"] else "证据失效"
             lines.append(f"- [{r['subject']}]({r['record']}) · {r['role']} · {r['path']}　"
-                         f"{r['before_digest'][:10]} → {r['after_digest'][:10]}　"
+                         f"{(r['before_digest'] or '无')[:10]} → {(r['after_digest'] or '无')[:10]}　"
                          f"{r['reviewer']} · {r['method']} · {r['outcome']} · {label}。{r['limitations']}")
         for change in result["changes"]:
             if change["reviews"] and change.get("status"):
@@ -311,6 +343,8 @@ def render(result) -> str:
         lines += ["", "## 样本用途与核对", ""]
         for r in result["usage"]:
             parts = [f"[{r['dataset_id']}]({r['record']})", r["purpose"], r["eligibility"]]
+            if r.get("calibration"):
+                parts.append("当前曝光 · " + r["current_exposure"])
             if r.get("distinct_keys") is not None:
                 parts.append(f"去重推动 {r['distinct_keys']} 段")
             if r.get("distinct_fills") is not None:
@@ -320,6 +354,7 @@ def render(result) -> str:
             for hit in r.get("matches", []):
                 parts.append(f"[命中 {hit['count']} 项]({hit['path']})")
             lines.append("- " + " · ".join(parts))
+        lines.append("时间核对仅覆盖已登记信息。计算过程是否使用未来行情需另查专项证据。")
     if result["tables"]:
         lines += ["", "## 补录资料", ""]
         lines.extend(f"- [{row['dataset']} / {row['name']}]({row['path']})" for row in result["tables"])

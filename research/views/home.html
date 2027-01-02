@@ -150,7 +150,8 @@ const expTitle=e=>e.title;
 const version=e=>e.status;
 const turn=experiments.find(e=>e.id==='E-S3-011-002');
 const exit=experiments.find(e=>e.engine==='breakeven'&&e.topic==='exit');
-const needsReview=id=>reviews.some(r=>r.topics.includes(id));
+const historic=r=>r.versions?.status==='待复核';
+const needsReview=id=>reviews.some(r=>!historic(r)&&r.topics.includes(id));
 const tabs={topics:'研究目录',experiments:'实验记录',params:'参数手册',findings:'研究结论',gallery:'交互图册'};
 const start={topics:'turn',experiments:turn?.id||experiments[0]?.id,params:'b9',findings:'turn',gallery:'turn',notes:'guide'};
 const stash={...start};
@@ -258,7 +259,12 @@ function resourceRows(t){
  if(links)body+=panel(title('相关参数与规则')+links);
  const decisions=(t.decisions||[]).map(k=>get(docs,k.toLowerCase())).filter(Boolean);
  const labels={schedule:'仅验证安排',superseded:'已被替代',pending:'待同步',conflicts:'范围冲突',references:'关联参考'};
- const decisionLabel=d=>labels[Object.keys(labels).find(k=>t.decision_groups?.[k]?.includes(d.id.toUpperCase()))]||d.status;
+ const decisionLabel=d=>{
+   const id=d.id.toUpperCase();
+   const scopes=Object.entries(t.decision_scopes||{}).filter(([,ids])=>ids.includes(id));
+   if(scopes.length)return scopes.map(([q,ids])=>q+' · '+(ids.length===1?'生效':'冲突')).join('、');
+   return labels[Object.keys(labels).find(k=>t.decision_groups?.[k]?.includes(id))]||d.status;
+ };
  if(decisions.length)body+=panel(title('关联决定')+decisions.map(d=>line('notes/'+d.id,d.title,decisionLabel(d)+' · '+d.date)).join(''));
  if(t.refs.length)body+=panel(title('原始资料')+`<div class="tools">${t.refs.map(([txt,u])=>file(u,txt)).join('')}</div>`);
  return body;
@@ -319,8 +325,10 @@ function galleryView(g){
  `<iframe class="viewer" title="${html(g.title)}" src="${html(g.url)}" sandbox="allow-scripts"></iframe><div class="tools" style="margin-top:15px">${related}</div>`;
 }
 function reviewView(){
- const lines=reviews.map(r=>`<div class="review"><b>${html(r.subject)}</b><p>${html(r.detail)}</p><small>${html(r.path)} · ${html(r.action)}</small><div class="tools">${r.topics.map(id=>go('topics/'+id,html(get(topics,id).title))).join('')}</div></div>`).join('');
- return header(meta('交接',digest.slice(0,10)),'待复核',go('notes/guide','核对方法','linkbtn'))+panel(lines||'当前快照没有待复核项。')+
+ const rows=list=>list.map(r=>`<div class="review"><b>${html(r.subject)}</b><p>${html(r.detail)}</p><small>${html(r.path)} · ${html(r.action)}</small>${r.versions?`<details><summary>${html(r.versions.status)} · 查看版本与对象</summary><small>${html(r.versions.before_digest||'无')} → ${html(r.versions.after_digest||'无')}</small>${r.versions.subjects.map(s=>'<small>'+html(s)+'</small>').join('')}</details>`:''}<div class="tools">${r.topics.map(id=>go('topics/'+id,html(get(topics,id).title))).join('')}</div></div>`).join('');
+ const lines=rows(reviews.filter(r=>!historic(r))),history=reviews.filter(historic);
+ return header(meta('交接',digest.slice(0,10)),'待复核',go('notes/guide','核对方法','linkbtn'))+panel(lines||'当前快照没有需优先处理的事项。')+
+   (history.length?panel('<details><summary>历史版本差异 · '+history.length+' 组</summary>'+rows(history)+'</details>'):'')+
    '<p class="caption">离线快照只覆盖已登记的资料，未重建外部行情。当前状态请运行 research.library doctor 核对。</p>';
 }
 function showMatches(){

@@ -29,6 +29,9 @@ class Catalog:
         self.work = []
         self.usage = []
         self.decision_groups = {}
+        self.decision_scopes = {}
+        self.base_levels = {}
+        self.states = {}
         self.base_commit = None
         self._digests = {}
 

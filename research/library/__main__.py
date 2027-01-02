@@ -93,7 +93,7 @@ def run(opts):
     elif opts.command == "doctor":
         result = dict(counts=counts, home=home, base_commit=c.base_commit, drift=c.drift,
                       changes=c.changes, reviews=c.reviews, work=c.work, decision_groups=c.decision_groups,
-                      usage=c.usage)
+                      usage=c.usage, states=c.states, decision_scopes=c.decision_scopes)
         from . import sync
         if opts.release or c.resolve(sync.VERSION).exists() or c.resolve(sync.JOURNAL).exists():
             result["views"] = sync.synchronize(c, False, None)
@@ -159,22 +159,30 @@ def main(args):
     return emit(cmd, {}, [issue], {}, code, "", as_json)
 
 
-def diagnostics(issues):
+def diagnostics(issues, result):
     """按用途合并相同版本提醒，逐次的路径和依据保留在 JSON。"""
     drift = {}
+    grouped_codes = set()
+    if "changes" in result and "target" not in result:
+        from .reviews import grouped
+        grouped_codes = {"DEPENDENCIES_CHANGED", "REFERENCE_DRIFT"}
+        for group in grouped(result["changes"]):
+            label = group["kind"] + " · " + group["path"]
+            drift[group["role"], label, group["before_digest"], group["after_digest"]] = group["subjects"]
     for i in issues:
         if i["code"] == "VERSION_DRIFT":
             files = i["changed"]
             label = "依赖包版本" if isinstance(files, dict) else "、".join(files)
-            drift.setdefault((i["role"], label), set()).add(i["subject"])
+            if isinstance(files, dict) or not grouped_codes:
+                drift.setdefault((i["role"], label, None, None), set()).add(i["subject"])
     if drift:
-        print("\n## 版本待复核\n")
-        for (role, label), keys in drift.items():
+        print("\n## 历史版本差异（按用途复核）\n")
+        for (role, label, _, _), keys in drift.items():
             names = sorted({key.split("/")[0] for key in keys})
-            print(f"- {label}（{role}）与 {'、'.join(names)} 的 {len(keys)} 次运行记录不同。")
+            print(f"- {label}（{role}）涉及 {'、'.join(names)} 的 {len(keys)} 条记录。")
     for level, title in (("blocked", "执行受阻"), ("usage", "命令用法"), ("error", "证据或引用错误"),
                          ("release", "移交风险"), ("review", "需要复核"), ("view", "页面差异")):
-        group = [i for i in issues if i["level"] == level and i["code"] != "VERSION_DRIFT"]
+        group = [i for i in issues if i["level"] == level and i["code"] not in grouped_codes | {"VERSION_DRIFT"}]
         if group:
             print(f"\n## {title}\n")
             for i in group:
@@ -187,7 +195,7 @@ def emit(cmd, result, issues, coverage, code, text, as_json):
                               coverage=coverage, exit_code=code), ensure_ascii=False, indent=2, allow_nan=False))
     else:
         print(text)
-        diagnostics(issues)
+        diagnostics(issues, result)
     return code
 
 

@@ -31,6 +31,11 @@ def _validate(c, row):
         raise ValueError("只有完成且保留草稿的合并工作才能解决冲突")
     if row.get("draft_digest") and (not row.get("draft") or c.digest(row["draft"]) != row["draft_digest"]):
         raise ValueError("工作草稿版本已变化")
+    if "preparing" in row:
+        strings(row["preparing"], "待合并工作")
+        if (row["status"] != "暂停" or not row.get("draft_digest") or
+                row["draft"] != f"research/work/{row['topic_id']}/{row['id']}.md"):
+            raise ValueError("中断记录缺少独立目标草稿")
     if row.get("next") is not None:
         fields(row, "next")
     for eid in row["experiments"]:
@@ -66,7 +71,13 @@ def check(c):
         key = row["topic_id"]
         if row["status"] != "完成":
             active[key].append(row["owner"])
-        if row["status"] in ("暂停", "中断待核对"):
+        if "preparing" in row:
+            actual = c.digest(c.topics[key]["path"])
+            state = ("正文已保存" if actual == row["draft_digest"] else
+                     "正文尚未替换" if actual == row["initial_digest"] else "正文另有修改")
+            c.issue("WORK_INTERRUPTED", key, row["record"], f"{row['owner']} 提交中断，{state}。",
+                    f"核对草稿后执行 work save {key} {row['id']} --status 完成。", level="review")
+        elif row["status"] in ("暂停", "中断待核对"):
             c.issue("WORK_UNFINISHED", key, row["record"], f"{row['owner']} 的工作{row['status']}。",
                     row.get("next") or "核对最后交接位置及草稿。", level="review")
     for key, owners in active.items():
@@ -106,6 +117,7 @@ def update(c, opts):
         c.issues = [i for i in c.issues if key in i["scope"]]
         now = datetime.now(UTC)
         original = source.read_bytes()
+        recovering = False
         if opts.action == "start":
             ident = now.strftime("%Y%m%dT%H%M%SZ-") + token_hex(5)
             rel = f"{folder}/{ident}.json"
@@ -121,6 +133,12 @@ def update(c, opts):
                 raise ValueError("工作已经完成或不属于该专题")
             if row.get("conflict"):
                 raise ValueError("保留冲突草稿，请从最新正文建立合并工作")
+            if "preparing" in row:
+                if opts.status != "完成" or opts.resolves or opts.draft or opts.next or opts.experiment:
+                    raise ValueError("上次提交中断，只指定 --status 完成，按保留草稿恢复")
+                recovering = True
+                opts.draft = row["draft"]
+                opts.resolves = row.pop("preparing")
             if opts.resolves:
                 if not opts.draft or opts.status != "完成":
                     raise ValueError("合并需同时提交完成的草稿")
@@ -146,14 +164,19 @@ def update(c, opts):
                 raise ValueError(f"专题草稿无效 · {exc}") from exc
             if doc["id"] != key or str(doc["step"]) != str(topic["step"]) or draft == source:
                 raise ValueError("需要匹配同一专题的独立草稿")
-            if raw != draft.read_bytes():
+            if raw != draft.read_bytes() or (recovering and row["draft_digest"] != sha(raw)):
                 raise ValueError("读取期间草稿变化")
             row["draft_digest"] = sha(raw)
             row["draft"] = row["last_handoff"] = f"{folder}/{opts.id}.md"
-            _replace(c.resolve(row["draft"]), raw)
+            if not recovering:
+                _replace(c.resolve(row["draft"]), raw)
             errors = _preview(c.root, key, doc, raw) if opts.status == "完成" else []
             original = source.read_bytes()
-            if sha(original) != row["initial_digest"]:
+            if recovering and sha(original) == row["draft_digest"]:
+                row["last_handoff"] = topic["path"]
+                if opts.resolves:
+                    row["resolves"] = opts.resolves
+            elif sha(original) != row["initial_digest"]:
                 row.update(status="中断待核对", conflict=True, current_digest=sha(original))
                 row.setdefault("next", "核对最新正文与并列草稿，合并后从新版本开始。")
                 diff = "".join(difflib.unified_diff(original.decode().splitlines(True), raw.decode().splitlines(True),
@@ -162,6 +185,11 @@ def update(c, opts):
                 row["status"] = "暂停"
                 c.issues.extend(errors)
             elif opts.status == "完成":
+                # 先持久化目标草稿指纹，再替换正文。恢复只补未完成的写入。
+                preparing = dict(row, status="暂停", preparing=sorted(set(opts.resolves)))
+                _replace(c.resolve(rel), pack(preparing))
+                if source.read_bytes() != original:
+                    raise ValueError("正文在替换前发生变化，保留草稿，请核对后恢复")
                 if opts.resolves:
                     row["resolves"] = sorted(set(opts.resolves))
                 _replace(source, raw)

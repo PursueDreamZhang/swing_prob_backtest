@@ -390,3 +390,107 @@ def test_56_same_executor_and_partial_coverage(repo, cli):
     report = cli("handoff", TOPIC, code=1)
     missing = next(i["missing"] for i in report["issues"] if i["code"] == "REPRODUCTION_UNVERIFIED")
     assert missing == ["E-S3-011-002"]
+
+
+def test_72_73_effect_requires_evidence_and_examples_remain_valid(repo, cli):
+    key = "R-S0-001"
+    topic = next(repo.glob(f"research/topics/*/{key}-*.md"))
+    text = topic.read_text()
+    assert cli("handoff", "R-S0-003")["result"]["states"]["reproduction"] == "L3"
+    ident = cli("work", "start", key, "--owner", "甲", "--goal", "检查等级")["result"]["id"]
+    for field, old, new in (("effect_validation", "过程指标", "独立样本外账户结果"),
+                            ("effect_validation", "过程指标", "样本内账户结果"),
+                            ("reproduction", "L2", "L3")):
+        draft = text.replace(f"{field}: {old}", f"{field}: {new}")
+        (repo / "draft.md").write_text(draft)
+        cli("work", "save", key, ident, "--status", "完成", "--draft", "draft.md", code=1)
+        assert topic.read_text() == text
+        topic.write_text(draft)
+        report = cli("handoff", key, code=1)
+        assert report["result"]["states"][field] != new
+        assert cli("doctor", code=1)["result"]["states"][key] == report["result"]["states"]
+        topic.write_text(text)
+
+
+def test_74_partial_replacement(repo, cli):
+    a, b, d = "D-S3-101", "D-S3-102", "D-S3-103"
+    path = decision(repo, a)
+    path.write_text(path.read_text().replace(f"{TOPIC}#窗口]", f"{TOPIC}#窗口, {TOPIC}#价格]"))
+    decision(repo, b, supersedes=[a])
+    topic = next(repo.glob("research/topics/*/R-S3-011-*.md"))
+    topic.write_text(topic.read_text().replace("未决定", "用户采纳").replace("decision: [", f"decision: [{a}, "))
+    result = cli("handoff", TOPIC)["result"]
+    assert result["decision_groups"]["active"] == [a, b]
+    assert result["decision_scopes"] == {"价格": [a], "窗口": [b]}
+    decision(repo, d)
+    result = cli("handoff", TOPIC)["result"]
+    assert result["decision_groups"]["active"] == [a]
+    assert result["decision_groups"]["conflicts"] == [b, d]
+    assert result["decision_scopes"]["价格"] == [a]
+
+
+def test_76_79_dependency_membership_and_review(repo, cli):
+    module = "research/engines.py"
+    report = cli("doctor")["result"]
+    adds = [c for c in report["changes"] if c["path"] == module]
+    assert len(adds) == 6 and all(c["before_digest"] is None for c in adds)
+    graph = cli("impact", module)["result"]
+    assert set(graph["direct"]["current.calculation"]) == {
+        "E-EXIT-001-001", "E-S3-011-002", "E-S3-011-003"}
+    assert "run.calculation" not in graph["direct"]
+    proof = repo / "research/reviews/R-EXIT-001/proof.md"
+    proof.parent.mkdir(parents=True)
+    proof.write_text("仅覆盖这一个依赖变更")
+    change = next(c for c in adds if c["subject"].startswith("E-EXIT-"))
+    review = dict(change, reviewer="甲", method="对照", outcome="一致", limitations="仅本版",
+                  reviewed_at="2027-01-01T00:00:00Z",
+                  evidence_refs={str(proof.relative_to(repo)): digest(proof)})
+    proof.with_suffix(".json").write_text(json.dumps(review))
+    assert [c["subject"] for c in cli("doctor")["result"]["changes"] if c["closed"]] == [change["subject"]]
+    (repo / module).write_text((repo / module).read_text() + "\n")
+    assert not any(c["closed"] for c in cli("doctor")["result"]["changes"])
+    manage = repo / "research/manage.py"
+    manage.write_text(manage.read_text().replace('            "research/manage.py",', '')
+                      .replace('"presentation": [', '"presentation": ["research/manage.py", '))
+    delta = [c for c in cli("doctor")["result"]["changes"] if c["path"] == "research/manage.py"]
+    assert {c["role"] for c in delta if c["after_digest"] is None} == {"dependency.calculation"}
+    assert {c["role"] for c in delta if c["before_digest"] is None} == {"dependency.presentation"}
+
+
+def test_85_interrupted_work_recovery(repo, cli):
+    topic = next(repo.glob("research/topics/*/R-S3-011-*.md"))
+    for phase in ("before", "after", "other"):
+        ident = cli("work", "start", TOPIC, "--owner", "甲", "--goal", phase)["result"]["id"]
+        draft = repo / "draft.md"
+        raw = topic.read_text()
+        draft.write_text(raw + f"\n{phase}\n")
+        args = ["work", "save", TOPIC, ident, "--status", "完成"]
+        inject = f"""
+from research.library import work, __main__
+import os
+replace = work._replace
+def stop(path, data):
+    body = path.name == {topic.name!r}
+    if body and {phase!r} == 'before':
+        os._exit(77)
+    replace(path, data)
+    if body:
+        os._exit(77)
+work._replace = stop
+raise SystemExit(__main__.main({args!r} + ['--draft', 'draft.md']))
+"""
+        proc = subprocess.run([sys.executable, "-B", "-c", inject], cwd=repo)
+        assert proc.returncode == 77
+        assert topic.read_text() == (raw if phase == "before" else draft.read_text())
+        if phase == "other":
+            topic.write_text("".join([raw, "\n独立修改\n"]))
+        assert "WORK_INTERRUPTED" in str(cli("handoff", TOPIC)["issues"])
+        before = topic.stat().st_mtime_ns
+        result = cli(*args, code=1 if phase == "other" else 0)["result"]
+        assert (repo / result["draft"]).read_bytes() == draft.read_bytes()
+        if phase == "other":
+            assert result["conflict"] and topic.read_text().endswith("独立修改\n")
+        else:
+            assert result["status"] == "完成" and topic.read_bytes() == draft.read_bytes()
+        if phase != "before":
+            assert before == topic.stat().st_mtime_ns
